@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="manifest" href="./manifest.json" />
+  <link id="app-favicon" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="عداد التخدير" />
+  <title>عداد التخدير — سجل المرضى</title>
+  <meta name="description" content="تطبيق مستقل لحساب وتتبع عدد المرضى المخدرين مع فصل المبرمجة والطوارئ والفيبرو والأشعة، ويدعم العربية والفرنسية." />
+
+  <script>
+    /* تفعيل الألوان المستقلة تلقائياً عند فتح الملف بعد التنزيل خارج المعاينة
+       مع الحفاظ التلقائي على ألوان النظام داخل نافذة المعاينة */
+    (function () {
+      var THEME_KEY = 'anesthesia_theme_v1';
+      var LANG_KEY = 'anesthesia_lang_v1';
+      try {
+        var savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang === 'fr') {
+          document.documentElement.lang = 'fr';
+          document.documentElement.dir = 'ltr';
+        }
+      } catch (e) {}
+      function syncStandaloneTheme() {
+        var root = document.documentElement;
+        var had = root.classList.contains('standalone-theme');
+        if (had) root.classList.remove('standalone-theme');
+        var hostBg = getComputedStyle(root).getPropertyValue('--background').trim();
+        if (!hostBg) {
+          root.classList.add('standalone-theme');
+          var saved = null;
+          try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved ? saved === 'dark' : prefersDark;
+          root.classList.toggle('standalone-dark', isDark);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isDark ? '#0f172a' : '#0d9488');
+        } else {
+          root.classList.remove('standalone-dark');
+        }
+      }
+      window.__syncStandaloneTheme = syncStandaloneTheme;
+      syncStandaloneTheme();
+      document.addEventListener('DOMContentLoaded', syncStandaloneTheme);
+      window.addEventListener('load', syncStandaloneTheme);
+      window.addEventListener('themechange', syncStandaloneTheme);
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.addEventListener) mq.addEventListener('change', syncStandaloneTheme);
+      }
+    })();
+  </script>
+
+  <style>
+    /* =====================================================================
+       Standalone Palette (تُفعَّل فقط عند تنزيل الملف وفتحه خارج المعاينة)
+       ===================================================================== */
+    html.standalone-theme {
+      --background: #f3f6f9;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --border: #dde4ec;
+      --card-border: #e5ebf1;
+      --foreground: #0f172a;
+      --muted-foreground: #526277;
+      --placeholder: #8492a6;
+      --primary: #0d9488;
+      --primary-foreground: #ffffff;
+      --secondary: #edf2f7;
+      --secondary-foreground: #1e293b;
+      --accent: #ccfbf1;
+      --link: #0284c7;
+      --success: #059669;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --link-soft: #e0f2fe;
+      --primary-soft: #ccfbf1;
+      --error: #dc2626;
+      --error-soft: #fee2e2;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-3: #6366f1;
+      --chart-4: #9333ea;
+      --chart-5: #0891b2;
+      --chart-6: #e11d48;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --shadow-modal: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+
+    html.standalone-theme.standalone-dark {
+      --background: #0b1220;
+      --content: #111b2e;
+      --card: #131e33;
+      --sidebar: #0f172a;
+      --border: #25344d;
+      --card-border: #1e2c44;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #14b8a6;
+      --primary-foreground: #042f2e;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --accent: #134e4a;
+      --link: #38bdf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --link-soft: rgba(56, 189, 248, 0.16);
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --error: #f87171;
+      --error-soft: rgba(248, 113, 113, 0.16);
+      --chart-1: #60a5fa;
+      --chart-2: #2dd4bf;
+      --chart-3: #818cf8;
+      --chart-4: #c084fc;
+      --chart-5: #22d3ee;
+      --chart-6: #fb7185;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 18px rgba(0, 0, 0, 0.18);
+      --shadow-modal: 0 24px 55px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Base Reset & Typography */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { border: 0; background: none; padding: 0; }
+    h1, h2, h3, p { margin: 0; }
+    .hidden { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Layout Shell */
+    .app-shell {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 16px 12px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .app-shell { padding: 24px 24px 88px; gap: 18px; }
+    }
+
+    /* Standalone-only controls */
+    .standalone-only,
+    .btn-icon.standalone-only { display: none; }
+    html.standalone-theme .standalone-only,
+    html.standalone-theme .btn-icon.standalone-only { display: inline-flex; }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    @media (min-width: 640px) {
+      .brand-icon { width: 54px; height: 54px; border-radius: 14px; }
+    }
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-clinic {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--foreground);
+    }
+    @media (min-width: 640px) {
+      .brand-title { font-size: 20px; }
+    }
+    .brand-date {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .header-actions { gap: 8px; }
+    }
+
+    /* Buttons */
+    .tap-btn {
+      transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+      cursor: pointer;
+    }
+    .tap-btn:active { transform: scale(0.97); }
+    .tap-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .btn-secondary:hover { opacity: 0.9; }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .btn-outline:hover { background: var(--secondary); }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+    }
+    @media (min-width: 640px) {
+      .btn-icon { width: 38px; height: 38px; border-radius: 12px; }
+    }
+    .btn-icon:hover { background: var(--secondary); }
+
+    .btn-lang {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      min-width: 40px;
+      padding: 0 10px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    @media (min-width: 640px) {
+      .btn-lang { height: 38px; border-radius: 12px; }
+    }
+    .btn-lang:hover { background: var(--secondary); border-color: var(--primary); color: var(--primary); }
+
+    .btn-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--link);
+      cursor: pointer;
+    }
+    .btn-link:hover { text-decoration: underline; }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--error);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-danger:hover { background: var(--secondary); }
+
+    .btn-danger-solid {
+      padding: 9px 16px;
+      border-radius: 12px;
+      background: var(--error);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .label-desktop { display: none; }
+    .label-mobile { display: inline; }
+    @media (min-width: 640px) {
+      .label-desktop { display: inline; }
+      .label-mobile { display: none; }
+    }
+
+    /* Warning Banner */
+    .warning-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--warning);
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .tab-badge {
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card, none);
+    }
+    .card-padded { padding: 16px; }
+    @media (min-width: 640px) {
+      .card-padded { padding: 20px; }
+    }
+    .card-overflow { overflow: hidden; }
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    /* Period Switch + 4 Independent Category KPIs */
+    .kpi-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .kpi-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-scope-note {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-card, none);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      text-align: start;
+      transition: transform 120ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+    .kpi-card:hover {
+      border-color: var(--cat-color, var(--primary));
+    }
+    .kpi-card:active { transform: scale(0.98); }
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--cat-color, var(--foreground));
+    }
+    @media (min-width: 640px) {
+      .kpi-value { font-size: 32px; }
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Section Stack */
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Counter Sections */
+    .block-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .block-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .block-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--foreground);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .block-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .mode-switch {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .mode-btn.active-planned {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .mode-btn.active-urgent {
+      background: var(--error);
+      color: #ffffff;
+    }
+
+    .block-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Quick-Add Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .quick-grid.urgent-mode .quick-btn {
+      border-color: color-mix(in srgb, var(--error) 35%, var(--border));
+    }
+
+    .quick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: start;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      min-width: 0;
+    }
+    .quick-btn:hover {
+      background: var(--secondary);
+      border-color: var(--btn-color, var(--primary));
+    }
+    .quick-btn-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .quick-btn-text { min-width: 0; }
+    .quick-btn-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--foreground);
+    }
+    .quick-btn-short {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+    .quick-btn-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .count-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 8px;
+      color: var(--foreground);
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .plus-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-foreground);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .quick-btn:hover .plus-box {
+      color: var(--foreground);
+      border-color: var(--btn-color, var(--primary));
+    }
+
+    /* Dedicated Hors-Bloc Section (Fibro & Radio each on its own) */
+    .hors-bloc-divider {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .hors-bloc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 560px) {
+      .hors-bloc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .dedicated-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      text-align: start;
+      color: var(--foreground);
+    }
+    .dedicated-btn:hover {
+      background: var(--secondary);
+      border-color: var(--btn-color, var(--primary));
+    }
+    .dedicated-count {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--btn-color, var(--foreground));
+    }
+
+    .dot-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    /* Goal Bar */
+    .goal-block {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .goal-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .goal-row strong { color: var(--foreground); }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--secondary);
+      overflow: hidden;
+    }
+    .progress-track.thin { height: 6px; }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 300ms ease;
+    }
+
+    /* Record List */
+    .record-list { display: flex; flex-direction: column; }
+    .record-row {
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background-color 150ms ease;
+    }
+    .record-row + .record-row { border-top: 1px solid var(--border); }
+    .record-row:hover { background: var(--secondary); }
+    .record-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .record-main .dot-swatch { margin-top: 6px; }
+    .record-body { min-width: 0; flex: 1; }
+    .record-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .record-type { font-size: 14px; font-weight: 700; color: var(--foreground); }
+    .record-short { font-size: 12px; color: var(--muted-foreground); }
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 7px;
+    }
+    .tag-planned {
+      background: var(--primary-soft, var(--secondary));
+      color: var(--primary);
+    }
+    .tag-urgent {
+      background: var(--error-soft, rgba(220, 38, 38, 0.14));
+      color: var(--error);
+    }
+    .tag-fibro {
+      background: var(--warning-soft, rgba(217, 119, 6, 0.14));
+      color: var(--warning);
+    }
+    .tag-radio {
+      background: var(--link-soft, rgba(2, 132, 199, 0.14));
+      color: var(--link);
+    }
+    .tag-patient {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      font-weight: 500;
+    }
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+    .record-notes {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 3px;
+    }
+    .record-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .row-icon-btn {
+      padding: 6px;
+      border-radius: 8px;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .row-icon-btn:hover { color: var(--foreground); background: var(--card); }
+    .row-icon-btn.del:hover { color: var(--error); }
+
+    .empty-state {
+      padding: 36px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .empty-title { font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
+    .empty-sub { font-size: 12px; color: var(--muted-foreground); }
+
+    /* Filters / Logbook */
+    .filter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .filter-row { flex-direction: row; align-items: center; }
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 0; }
+    .search-icon {
+      position: absolute;
+      inset-inline-start: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted-foreground);
+      pointer-events: none;
+    }
+    .filter-selects {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-selects::-webkit-scrollbar { display: none; }
+    .filter-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .input.with-search { padding-inline-start: 36px; }
+    .input::placeholder, .textarea::placeholder { color: var(--placeholder, var(--muted-foreground)); }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    .select-compact { width: auto; flex-shrink: 0; font-size: 12.5px; padding: 8px 10px; }
+    .textarea { resize: none; }
+
+    /* Stats */
+    .stats-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      gap: 2px;
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+    .segmented::-webkit-scrollbar { display: none; }
+    .seg-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .stats-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-bottom: 10px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-item strong { color: var(--foreground); }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .breakdown-list { display: flex; flex-direction: column; gap: 12px; }
+    .breakdown-item { display: flex; flex-direction: column; gap: 5px; }
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .breakdown-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--foreground);
+      min-width: 0;
+    }
+    .breakdown-short { font-weight: 400; color: var(--muted-foreground); }
+    .breakdown-val { color: var(--muted-foreground); flex-shrink: 0; }
+    .breakdown-val strong { color: var(--foreground); }
+    .spec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .spec-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 145px;
+      flex-shrink: 0;
+    }
+    .spec-count { width: 24px; text-align: end; font-weight: 700; }
+    .stats-divider {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      animation: fadeIn 180ms ease-out;
+    }
+    .modal-backdrop.center { align-items: center; padding: 16px; z-index: 60; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+    }
+    .modal-sheet {
+      position: relative;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      box-shadow: var(--shadow-modal, 0 20px 45px rgba(0,0,0,0.28));
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      animation: slideUp 220ms ease-out;
+    }
+    @media (min-width: 640px) {
+      .modal-sheet { border-radius: 20px; max-width: 520px; }
+      .modal-sheet.sm { max-width: 420px; }
+      .modal-sheet.xs { max-width: 380px; }
+    }
+    .modal-sheet.xs { border-radius: 20px; max-width: 380px; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--foreground); }
+    .modal-close {
+      padding: 6px;
+      border-radius: 10px;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      display: inline-flex;
+    }
+    .modal-close:hover { background: var(--secondary); color: var(--foreground); }
+    .modal-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .modal-grid-sm-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .modal-grid-sm-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) {
+      .modal-grid-sm-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .modal-grid-sm-3 { grid-template-columns: 1fr 2fr; }
+    }
+    .modal-type-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: start;
+      cursor: pointer;
+    }
+    .modal-type-btn.selected { background: var(--secondary); }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 6px;
+    }
+    .settings-divider {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .settings-action {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .helper-text { font-size: 12px; color: var(--muted-foreground); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      max-width: 92vw;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      box-shadow: var(--shadow-modal, 0 12px 30px rgba(0,0,0,0.22));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      animation: toastIn 220ms ease-out;
+    }
+
+    /* Icons */
+    .ico { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+    .ico-sm { width: 15px; height: 15px; display: block; flex-shrink: 0; }
+    .ico-lg { width: 20px; height: 20px; display: block; flex-shrink: 0; }
+
+    /* Animations */
+    @keyframes pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop { animation: pop 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <img id="clinic-logo-img" class="brand-logo-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAIqAioDASIAAhEBAxEB/8QAHAABAAEFAQEAAAAAAAAAAAAAAAcBAgUGCAQD/8QAXhAAAQMCAwMGCAkGCAsHAwUAAAECAwQFBhESBxMhFCIxQVFhIzJCUnGBkaEVFzNVYnKxwdEIFiRDU5MlNGOCkqLh4jVWZHODlKSywtLwJic2RFR0hDdFdYWjs/Hy/8QAGwEBAAIDAQEAAAAAAAAAAAAAAAMEAQIFBgf/xAA3EQEAAgECBAQFAgUDBAMAAAAAAQIDBBEFEiExEyJBUQYUFTJhU3EjM0KBkRZSoSQ0Q7FywfH/2gAMAwEAAhEDEQA/AOqQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo4DF368U9jtcldXrpgjc1rsunnORqfaZCN6Pj1s8oj7aVXU9zwvie1QK/lVviSSRmnqyR6KnamX2GMrccrRYYwtLbJmSvqJYIZvK5iIiPRexczEzEKl9VWlpiyWEUZGsUWK6KpxXPYo9e/p4Emc/VzelE0+nnIbM12pDKemSt/tXAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADyXCrhoqfe1L2Rs1I3U7oTNURPeqHqUwuLaFLnh+40X7aB7Ey6c1Th78g1tO0bot2iXansG0JKiaGaWCttr4KhrWpk9FXmqnRmQw7/roJSxMj8Z7OaW8M/wpa821DetURMnZp/WIrKebu8dxS9+f8PfabvW2mokqLfNu55Ynwud15Oyzy7+Cce46X2VVNXVYEtctwlfLO5irvJHZuc3UulVXr5uRzFbKR9wuFLRM8eokSP8ApLkddWaCnprfBS02jd07Uj5uXDJMsjbT7r3Aue0zMz0ZMAFp6UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFDVdod2rbHh/4St7GS8nkY6aNW564lXJ2S9S8c8+42pxo20i+RWajgiuVM+Wz1rX080jM1dGqpzeHWi8fYYlDnty45lFzcU2qzYznq7e/f2S6wI6qgbx0Od083tTjmneR5cGU7LhVson7ylZK/cu7WZrp9x8XpokkYx+qPUul3nJ1KWlC95s8LqdVbL5Zem2VtRbLhBW0fNnidqa5zc0RcsugmvYGlXNT3m4VUz5GVE6eM5eL0RVevvQgtynTWymW1swrS0VqrIamaFiOn0O47x3Fc09P2EuB0+CRvl7t7aVKNKlt60AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUzKgAUGYFQAAAAAAADWseWWK/4cqqGTy26mL5rk4opseZG+3CvuFFhRnwe9Y2SytjmcmaOai8UyVOjimXrMW7K2qtFcMzLnPn+X8p5QyAzOc+fX+7oNJg/J6oH8sutz57YNLIe5y5q5fZw9pD501smp6SlwZRRUc0Mr3N3k27cjspHc5UXLo7Mu4lwR1drgmPfNu3wFGlS69gAAAAAAAAAFEUCoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUcoBVMJiDElpsCM+Fa6On3ni6s1VfQiGibQMeX/Dc8jI7LClLvN3DVyy5tfwVfFTinR1qQ5ibFl3xLJG67TMdHFnpiY1GtRV4KpHfLFXJ1fE6YfLXumjFW1W32+Ollsr6a5MdIrZo945j2cOCpmh7MN7U7FdtEVRM6hqF8ifgnoR/Qc6Qwy1MmilY+X6LGq5fchWppaim5tVDNBrbqa2WNWqvfkvrIPHt32cn6tqObm26Op8VzXp9rZUYTqaZ07Odu5m6mzJl0I7PgpqWH9q1I+oWixNTTWura7S5zs1Znn1+b6+HeQpZ8RXizcy2XKphj8bdtdm3+ivA+d9vVbfKzlV0l3k+nTqa1G8PUhv48JcnGe16d/Z1jb73bbh/EK6mqOGrKKRHLl6EPesrPOONbfV1FvrGVVE98E8TtTXs6U/sNhxBja63yS3VEz2QVVE1dMsGaKqrlxy9Xv6BGeFjHxykx54dWZlUI/wBmWN2Ymtu7qtDbjT82ZieWnnt7lN/RUy4E8Tu7OHPTNXnquABlMtUhj8oCsrGUlupE3fwdO7U5V4uWRi8Ezz6OOfqJocaPtetK3PBNfuWap4G8oj9LVzX3ZmL9lLXY5vgtEOYnAtzLjnPBWGk1fk+UdQyO61smvcPcyNvY5W6lcuXrQhU6a2WVNo/N2Ggs1ZDUvpWpvnR+e7NVVfSqL7CfBHV2uC49827eypRpUtvYAAAFupvafOaTdpqdlo7SCscbUK2a8R0+H5t3Q08ybyVrc1m0qiqifR4KhrN4qq6jVU08b3TxvGnkrK6moqd89TUMigZznPe7JE9ZBONNq1Xc4+SYfZNRR8NVS7JJF68kRM9P2kd3W53C58+4VlTU+bvZFcndwUinPEOdn4zjpO1OroaHaXbbheorZZKapuUj36XSxN0sYnW5Vd1dJviOTLn8052sW0akw7bOS2Owtjfp50ss2avXtXJM19HA1++45xBet4yqr3xQO/VQcxmX2qIzRENPrFMdd56z+HRdwxjYrfVsp6q4wtnc5G7lub35r0c1qKpsDZGKnjIcZUlRLS1DJqV74p2O1NezgqL259psFrxje4LhBLU3i5SQMkR0kbZs1ezPiiZ8M8szHjx6o8PHItPnh1hmCP7NtRw3cI2tdW8kf4ump5vv4obvRVcNZTsmppmSwv8AFexyOR3oVCes7u5jz0y/ZL1AAymAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFEPNWslkp5OTOY2bSulzuKIvUp6UKqGJRBU7MbxfZ99ibEb6nnc2OCPJrfQirknszPhe8PYGwHRsmukLq2qf8lHK5Xuevc3oRO8mNEz6T4VFHTzv1TwxSfXai/aY5IUraHHPmiOv5QKzGWJbhHyfCeHmUUGrmugpdXtXJGoYa84LxvcJeVXKjmqZNPjPqI1VE48ETVwQ6V3bGM0sYRrjHA+IsRXSd35wbi16vBwNYvMTJOC5ZZkc4/dS1HDpmnWZlz7Kx8Mj2P5r2O0uLSc37GKBlomZDWVElw0+DlkyRjXJ9FE6DT/igxR/kH75fwK84Zhw8nCtRHaqPAb5UbKcTws1PZQaO3lGSe9DT7rQS2ysfS1L4XPb5UEiPb7UNJpNfuU8ulyYvvhZb66qt9RyiiqXwTt8V7OC8enibngTaDcLFd9VzqamtoZebI2SRXuYvDnNzX3GglyCLzXs2w6rJgmJpLrTDuK7RiBJPgisZO9njN0q1Uz7nZGwocp7Nr38BYwoqp79NLK7czfVd0KvoU6Tp79b57vJamVLPhGKNJHQ8UVGL0Lx6S5jvzxu9foNdGpx727swppG0q7VljpLdcoOdbmT7uvi0ouqJ/DPuyX7Td8yPsd3NlLdILVedHwJd4Fp971xypn09yoqew3nstai21EH47sTbHd/0bnW6qbvqV+rPNq5Ll6U4p7DXDeLtVRUuGK7DF81trrVLqo5WtVdSL5OfUiopo5QvERPleK11KxfyjToLYLauTYYnrXs0yVsq/0G8E+8gKGF80kcUPOfK5Gtb3quSHXGG6CK02KhomZN3ETI/WifjmTaeOu7pcDxb5Jv7Mw0ZA8ldVw0cD5qqZkELfGke5ERM+HSpaep32faV7I41dIuljesj/H20S32K3vZb6iGpuMnCNjHI5G/Sdl2dhjdtuJWUuHIaKima59w8pjv1ScVXh28EIBy0f8AL1EGTLydIcPiXFJwz4dG23LaFiK52ySira9jmS+M6ONGOVPNzTqNSAKs2m3d5vNnyZfvncB7qa03Oqj10tBWSs85kLlT2oh9HWC8M8e1V/8Aq7/wHJZr4GS3XZjSjl8jXpkNuwvgS8Yjkn3MPJI4m+PUxuaj16mpmhslkp8W4Nk5JU4cbcqHVqdu4d4vfpenH2ob1xyt4dBkt1vG0MFba/BVazdXaz1FDP8At6OZz2+nSvFPYZmLZvb75FyjCGIYaln7KdvOb6cslT1oSwmGrHiO1wVFysUMEkzEc6OSNGyMVepVTrMNSbK7ZbbnHW2m5XSinY7U3dzI5MuxdTVzQseFzd3brw6e14iY/wAIldgrEFgucNVX2Ll9LE/nRRu1skTv08fcTjs7v1BdrY+nt9umtvJcmupnwqxrM+xckRTbUjRSqR5G1Kci/pdFGnnyT0fUAEi+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYAAZlFUCoKahmBUoqFM2lcwNFxvgCnxS/lDrjW086N0816ujy+p0ewj2v2K3CFP0C60030ZYVj96K4nzMweLqGvuFgqqe01L6Sue3wcrXK3SufanE0vSLd1HUaHFm62hzPiPB14w5z7nTM3D3I1sscmpqqvQnahrzjesSYKxqyR77nDWXONvO3jZ1m9jVXNPYaRUwS0smiqhfA/zZG6V9ilK9OWezyGq000v5YmI/Kw2hmMqr84LVddyxtVRRMhc5rlVahje3v4qauDHNNUOLNfF9rrSx4rtF3p4HUdfTOfK1NMW8brTPq0555mI2s2iK7YJr1eul8DOURu81W8fenA5rtlW+33SlrmePTzMk/ouRfuOs66Bl5w/PEvOjqoFb6nJw+0t0vzw9TpNZ89htWY6w5VvN5qL1ySWtYzfxQJC6XypcuhXd5jT1XS3y2m4VVBU6N/Tv3btPRmh5Spbu8pm3555not9W+33CCrh0Okp5Ekbq4pmi58UJq2Y4hvGL8R8qr9EdLb4NO7izRj5H+UqdqInQQah0lsYsvwVg2GV7NM9Y5ah3oXg1P6OXtJsG+7rcGi85dono3yaoij8dzW+l2RBu27FUVbWQWWme91LE5JKrQ7x+xqL3JmvpVDH7d7s+qxRBRMfzKWH+u9c/sRPaRmZyZp+2FriXFJiZw0ZnFl6+HLxypjN1SsYyGnidlzI2pwTgYYAg3mzz172yzzSvhjdNJojY90nkta1VVfUhsNHgfFFVz4bPU8/9pkz7VMXh2vuFBdGVVm18qa1Wt0R7zgvTwJ+2X3PFVzfUOxJRsgpUam5esKxOeufHhn0ZEuPHEunoNHXNO192tYTw5tEopY2rXUsFK3m6KmTfIiehE+8mSCN6RsSbS5+XOc3gmfoPtpLsy3EbPVYNNXDXlgRparC8GVnZTIZFQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMBiTE1rw/T7251jIPNZ5T/Q3pUNL3ikb2ZK5VsVvop6qqfu4ImrI53YiEZ1m2q0Mke2moayePyX81qO9SrmYi/wC2b5SG0W3eeS2Wqdkjv5qEd3/GF4vkb4al9NHA/wAaKKFGo7Jc049PUQ3zRHZxNXxWlf5VkpfHfQ/M9d/SZ+JjLztqmfT6LTa9y9zflKmTPL0NTp9pDwIJz2lyLcY1Ex3bn8ZmLvnJn+rx/wDKZK37XcR0q/pTKSr+tHpX2tI6CmPFv7q0cQ1FZ+5O9m2z0E2hl2oamkk8p7PCt92S+4xdxxbiCgknutpvVDe7PqWR0Dmta+FmfQqcHcO0hwGa55lb+r5Zjazo7CO1Gz3lY4K3+D612XNlcmh69z/xyNpxHie34ft3LLlJpgc5Gt0N1K5VzyyTr6DkfI9M1dVzU8dPVVlTLBF8nE+Zzms9DVXJDeM6zj45aKbTHV0/hrHNixHUPp7fUu5QznbqVuhyp2oi9JhdoGKLbaX8nu2H6yrg0/Lbhqx+hHKpzvDPLDUMmpZnxTs5zXtcqK1U60yJlwDtQirN3bMUaEkfzW1St5r+xH9i9/Qb1zRbpKxp+JV1Ucl+ktTuH5h3nnUc1ZYp/KR0LpWP9irl6lNWv1qitkjOS3KmuEEvivgdxbl0o5vSnUdJXPBmHLo2R8lroVfK35ZkLWv4p06k4nO+MsL1uFrm+CpZqge7wM7eiRPuXuNMlJVNfpbUrzbR/ZgOo6Q2V4niuGG7XQMXfVcEGio/ktPNbq9P3Kc3nuoLpc7fHPFb6yppmVGW83TtKv6kzVOPWR478sqnDdX8tk/dtO2Sk5Nj+uf5FRHHN/VRq+9qGkElbYbW6gpMMufzpEpFp3OdxVVajV4r19ZGbTXN3R8QjbPLJ4etr7tfKG3s/wDMTMjd9TPne7M6WrsU2jD9fbrPUzMiklYrW85NMaNThq7M8uBFewa07+7111f4lKzdt7Nbun+qnvNBxRVOrcSXWoe/U99TJznceCOVET2EtZ8KnMv6fL8jp/E26yYruXwtiS41v6uonVzfqJwb9h4qKllrayCnh+Xldpa1zkRM/Sv/AFwPOXwQS1VRHTwMfJPK7S2NvFVXuQhmeazkzbxcnNs3alwRS02iXEGJLXSQfrI4JtcnoTqz9Smz2OHZdTVDGPnSon1fKVW8cir7MjKYN2T274MglxEx8la7nOibJpaxOpOHSpnLsmEMAUiVHIaOKqd8m1saOlf6FXinpLlKcvo9Fg0tcVOe0RENqgp7ZbKNZYIaalg06tbWoxMu0vtl7tlykVtvr6ape1vObFI1y5duSHNmNMbXPFNRomfuaHV4OmY7m92rzlMVhu+VuHbny+2vY2fdrHpkaqtVF6lRFT0mvj13YnjGPHk5aR0dZ11fT0FO+asmZBC3xnyORqJ61I9ue1q2sq+SWSgrLtUeS2FulrvQqpmvpRCDr9iC532o3tzrJp/Nj6GM7kb0Hxtt2rbZHP8ABlS+m3vjOjyRzk+tlmnqU0tqOvRpl43zT5OkOoocTUtNZ6aqvr6e2zysR0kEkyKrFXpbnkmfsNduG1zDFKvgZ56l38lC7L2rkhznNK+aTXM98snnSOVy+1SzMWz+yC/HMn9EJ5XbZbPItte7+h+Jm8ObUrBeVcyabkE3UypcjdSdqLnkc15hxjx7I6cbzRPmdgQ3+1TM5lfSP+rM1fvPRFcqSb5Gphf9VyL9hxpoZ5hk7Cy2cs/hOprKRmnmy0jUVc+/u9BtXPuuY+OTeduV2Gx2suI82ZXG1Q29KWmxM+6avk21Lka9idmS8SQUc0su/hyxlruvAASgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALXdGRA2Ktnd1qrrcbvfL3SQUr5HO1uzdpj8lOpE6iZ73eaOy0E1XcJkhgYnjO6+5O1TmvaBjOtxTWaOfBboneDpuPO7HP7V6OBFltFY6uTxXLirj2u1ORGRyPYx+qPUul/RqTqXItM5b8O1VbYK67veymoaVvNe9qrvXdTWp7sy/CGFLhims3VvZpgb8pUuz0M/Fe4p8k2eW+WyXt5Y7sAnhJNDGPdJ5reK+wHTNuwBSWbDlVSWnR8IywOj5ZLxdrVuWefUnchgML7HqGi0S32bl72eLEmaRt+9fWTeBLoTwXL0iEO4fw7db/AFG6tlJNJH4rptOUbPS7o9mZ78XYW/NrksVVcoZ7i/nSQRN4Rp1Zr3+gnXHdTWWDDEdPha3a6uWRKeNsEeaR5oq6sk7k95omFNltbWVD7ni173Pe7VyfVm96/Tcn2IZnD6JsnC4p/DpG8+/siikoK6pjkfS0dTPGxvOkijc5G9uaomR5V49JKF5TF99lfa7TZKi126JyxthY3dt08U57uCL6EzQymHNjL10S3+s0s4eApfsVy/chp4P+1T+m3vbkxx/dDYJE2hYNmprvHRYcsNZyWJnOnja528V2S9K9SfiaVc7LcrTGx9yoKmm181u9blmaXpNVTNpcmGdrQ8AaC01VurKNvt1ZTx07LlWNgi+TY2ZyIz0ZG54Xxw24U/wLjHKtt83NbUyeNGvVmv3kdDM2rearOLV5KT3bLjnDD8M3DmP31uqG7ynn6c04cF70z9hhbVJTw3SlmqudBFMx0jW8VVEVM8kPXUX6qqcOQWeq8PBFLvIZH8XR8MlandxMS0TtvzVYy3rz8+NL21bEdmxNhGmltlZG6pp52u3Tua9EVFReavEh8uGQvfnndnU6nx789kw4WvlLgrZlHUc2S4V7nzwxO6XZrkir2IiInEiGoe98j3v+Ue5XO9KrmXTSzTaN9NNLobpbrcq5InQiZ9CIfJOIvfm8rbUarxYivpD02yhqLncIKKih3k8rtLWt/wCuCZZknrJaNmdJuoWQ3LEsrfCPd4sWf2JkvR0qR7hm+VFguE9bTMY6d0D4Y3P47tXK1daJ1qmnL1mOqZ5amofUVUz5Z3u1OkfxVy9qikxSPy2w56Yabx9zaPjIxTyx9R8KP536rdt3bfQ3I1uvrqq4Vj6qtmfPO7xnv6VPMDE3tbuhyarLl++QAophX5ZsqD3WKnpa28UlJW1PJoKh+7dK3JVbmi5cPTknrNzxDsrvtsj10Wi5QfyfNe1Pqr0+o2rS0xzLWPR5b156wj49VsoKq51HJ7fC+efSrt2ziuSZZr7zP2G5WujjW0YlsrJIdS6p2N0VEWap0r0qiGSu2Ga3DskF/wAL1D6u3fKR1DOLmdz29acOkzydOZNTR2t1/wAtHnhlhkkiqWPinZ40cjdK+xSwnnDNVZdp9rfDdaNjbhTtTU9nB3HymuTq7jTcX7K7rZtdRaf4QpePNbk2Rqd6dDvUbTinbeqbNwy8V8TH1hHCAkHDWz5+IsOTVVM6ppLpTyrG6KpbkyTLimWaZouRpNzoKu2VklJWwvgni8ZjvT0p2p3mk0mvmlTzaTJhiLWh5Dc8KbQb7hySPXNNV279hP2fQeppmTyTtmmNaeiYyx4iZDJReLDK9urRn0I7tTvNsduqxor2jJHm2TxZq+O5Wukrofk6iJsjfQqZnvQ8lCkLKZjKVrGwNam7azg3Lqyy6j1oXntqdlQAGwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABRxUAa1jHC9Jimihpa98zYIpkm5mSKqpnw4p0cSNqvZY6vxnPopo6GwRNj06fGmybxRE+1VJtT0hxrasW7quXSY833wwVbhu1Vtljtc1MzkLNOmJubUTSvDLI91qtlFa6OOloIWQQM8VjeB7XKYPEWJrXYKfe3KrZF5rely+hE4iZivdYxaeLW2pXqzhRXs61QgbEm2apn1xWCk3cf7efivqZ1esjq6Ypvt1k1V90rJPotkWNv8ARTgU767HV6LS/Derz9bdHVtVdrfTfxqspo/rSNT7VPH+deH/AJ4oP9YZ+JyI7n89/O+kCH6j+HUj4Sj+rJ/w7Cgv1nn+RuNG76szV+898dTTvj8DMx30kcinF2R9Iaioh+Qmmi/zblb9gjiP4aX+Ev8AZk/4dpNRi9Cmp42wRb8WSUrq2Wpi5Pnp3LkTp6c80XsOdLbjLEVv/i14rGs82STeJ7HG42fbLe6bQy5U9PWs85vg3L9qE1ddjv8Ac5er+FdRy7dLQkSj2R4Xh8eGpn/zky/dka1ji2YAwyvJZrbK6te3U2KCWTVkq5ZqquyT1mz4d2q4fu0jIp5XUU6+TP4ufc7oMlfcG4exTUctrIUmnc1G7+KZWqqJ0dC95PWaXjyPMa3hN9PTk8Paf2cvyqzeP0eJqXTq4rl1e4tJjx3srp6KzvqMOw1k1W17PA7xHc3Pj0/iQ/NE+CTdTMfFJ5TJGqjm+lFK16TSXi9Vo8mGfPCwAGqn6AADAAAAADNa8wSLgjB+GMR08DH32pbcXt51M1zGLn2NRzVVU7zwbPcCVGLEqnvmmoYItGmR0OaPzTiiZqnt7yTLBsht9putJcEuVZLPTyJI1NLWoqp25IT48c/1Q7fD+H5Lee1ejEVexOnyzt93m/0sbXJ7W5HtwRstqbBf2XCsr6aoh3bo3RblU1Z+le1EUlpG6A5+RY8OsdXfrw3T1vzRDHss1tz1chpdf+ab+BkFaww11xNZ7Smdwr4Ie5XcfYaNdts1ipuZb4amtf8ARbpavrU1vmpTvLsYOH5cv8vHP+G/XOwWq68LnQU1Sn8rGi+89VLQ0tHTsp6aFkUDG6Wxsbk1qeggy47bLhJ/ELbTQ98kivX3ZGEqdrWKpvEmpovqQ8feqkNtZjh0cfwzq79eWIT9b8N2mguslyoqCGCrlbpdJHm3NOniicDNOQ5adtMxb85f/ts/5T7wbU8VQ/8AnIZf85Cn3ZGsa7Gnj4V1dI6bOnGsaavjjBtvxTR6Klu7qmJ4GdvjMX707iJLdtovUH8co6Odn8m5WL95uFm2zWWq5lzhqKKT6qvb7UJY1GK/qoav4f1NKbXx7w+OENnFRS2u8Wq/8mlpJZGSU8kXF6PRMtfRzVTJPYRPf8KXCzYgjtVUxnhZEjhld4siKuTVzy9p1DaL1b7tFvbfVwzR+cx2Yu1nobtGxlfTMn3Tkkj1dKOTiiovV0G0463jyvN6rhFJiI22mGh7I4sRWyWus18hfyWla11PK7NUdmq81rutPsJQQtjYjC8liOWF3Bi8KnIqADKYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKBYmWR8ppmMRXPfpY3i5VPnV1EVLC+Wd7Y42NVznOdkiHPO03aNUX2R9tsz3wWtnNdI3g6b8EIM+aMUdV7h/DsuuyctO3rLa9oG1plLJNb8OaJJ/FdUu4sZ26e1SE6+tqLhWPqK2Z887/Gkkdmp8Mv8A/P4G/wCDtmF1vuior/0Cidk7Nzc3vTub1es5U2y6i/le6x6fQ8Hx72+73R8Zy04Uvt2/wfaqmRn7RzdLfa7I6Nwzs+sNgjZyWkbJMn62XnO9/QbbHEyNOYmXoLFOHf75cjVfFVu2nr/lzVR7IcVTeOyjpvrzKq+5pkG7F7//AOsoP6/4HROQRCxXRY4cu/xHrbf1OdZNi2IGeJV0Lv5z0/4TF1mynFVL4lHDP9KKbP7UQ6dVO0rl2GJ0OIp8R62s94cfXHC99tn8ctVZH9Ldqqe1uaGGdzOY/myeb0KdrvjRycUzMHd8JWS7MkS4W6nl1eVu0R3tTiQX4d/tl08HxXf/AMtf8ORDOYdxVeMOSa7ZWPaz9lJzmO9S9HqJexDsWt8+uWy101JJ5McnPZ+KEXYiwFiCx7x9TRvng/awc9Mu1UTihXnBmw9auzi4roOIRyX/AMSmHBO1SgvkjKS6NZb63g3NXeDev0VX7FNyvmHbRiCD+EKOGpTLmv085PQ5OKHIZI2z3aXW4fkZRXZ76m3avGc7N8Kd3ancWsOrj7Mrg8V+Ga2p4um6x7NYxjQU9sxRcaGjhmigik0xtldm5ck4rn1oq55ekwx1hLQ2LFtrZLNDT1tLK3U1/SvqXpQjDGWyF8Ouow3Nq8rkkv8AwuX7FLF8P9VXyrXcGy0tM0/wh4H2qqWWiqH09VC+CdnNdHI3JUXLM+JXcG9JrPLYBVia5NDGPc93ita1VV3ciISThLZRc7noqLy/kFL427a3ORyZd/i+s2rSbdk2DS5M87UhHdGyF9ZBFUve2N8iNc6PJXZKuXNReCqdIYZ2a4dtMcMvI+Vz6Udrqef356ehFMnh7AtgsXGjoI3TftZee/2r0eo2OR7II9Uj2t09buBapj5Ieq0HC64fvjeV0UbGR6WMRGdidB86mqhpYnyTysjY3rc5EQjPGu1q32lH09mYyuqvOa7KNi969fqI6bSYy2hVG9fvnUnnP8HCnoTyvea5NRFelesvWafhdpjnzTyV/KSMU7X7Rb95DaGPuE7fKZwjz+t1+oi+87QsT4jk3VNM+FjnfIUbVzX0qmar7iRMN7GbfBolvtS+rm8qJnNZ+Kkk2uwW20x6LfRwQM+hGiL616yHkzZe87LsavQ6Tphpzz7y5otuz/FF2k3rLbM3X+tqXaV9ea5+42ej2LXt/wDGa2hj+rrf+B0I1iIhdll0G0aLH6o7/EOq7U2iEIM2Gr5d6f8AzYUy+0tk2Gr5F6f/ADoUy9yk45DIk+Vx+yD65rf1HO1fsWvsOt9LWUc/mo7UxfvNOvWDr/ZudX2uZrPPjbvG+1Oj1nXWR8pImP5qohFfQ47dlrD8Sauk+fq4qGR1BizZtY8QRvfueTVXkzwc1fWnQpBGMME3XC0mqpZv6HyalnR/OTyVOdl0l8fZ6rh3HsGr8tuktft9dVWyoZUW+pfTTt8tjslJawVtflh3dJiZmqPxW1TG8U+sn3oQ4DTHnyUnoua3hWn1seaP7uzbfX01wp2VFFMyaB7c2uY7NFPaxeByXgrGVywnWa6Z+9odXhKZzuC59nYp0zhbENFiK3srbe9HMd4zeti9aKnadjBqK5o/L59xLhWTQ396+7OgoilSy5QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKZnzkeyNOJeq9BFW2rGHwTbEtVE/wDTarxnNdxjj619aZohpkvFI3lY0umvqckYqerStr+O33apkstsf+hRO0zPa75RetPQR/YbNW3y4MpbZC+efyupGJ2uXqQ9mE8N1uJrxHRW9mmNny0ruiNPx7jpvCGFqDDNvZT0TOP6yR3jPXrVVOZjx31N+e/Z7HU63DwbBGnw/e1nAuzG34f3dXWtZWXHxt49ubWL9FOr0kjMYiJwQvahcdOlIpHLDxuo1OTUX58k7qZFQDdAAAAAAAAAoqHzfGj+lqH1AGi4q2c2O/o98lPyeqX9bAiNd6+pSFMXbNr1h9ZJYYeXUX7WLxk9LfwOo19J85I2v8Yr5tNTK6ui4zqNJPSd49nK+z7G9XhW4aNb5bdLJ4SDzePFWp29qHTVouNJdrfBW0T2SwSt1Nc00fHezC232N9Rb9FFcfG1sbzX/WT7yPsG3i67OcQfBV9he2hqJOc7pYir5bV7O1CHHz4J5J7L+t+X4lTxsPTJ6x7pV2gYJosVUmrPcVzGruZ2t9zu1Dmyst1XS3SS3zQv5VFLuXMb5S55Jl6c0Ov4JWVEDJYX6o3ZOa5vFFQ0mswJynaHBiLlLNyxqaoN3mqvRqtRc8+/P1FjJj53g+IcNjNaJrHX1ebZxs7gsEcdbcmMmurm+lsXc38SR00Iha5UZHqItx9tMbRVD7Vh1nK7o7m62cWsVeGSecvcbTNccOvodBM+TFDcMX4wtWGaPe1syLN+rgbxe/0J95DNZd8W7T6zk9sh5Na2u52lytYn1neV1cEM/hXZhV3ao+FcbTPnmfzuTudmq/WVPsQmCgoqaip2U9LDHFCzmtaxuSEPLbN37Ox4uDQ/y45r+/pCPsHbJ7VZkZLcl5fVcHeFRN21e5pJMUTI49LGtb9U+qJ3lxPTHWnZz8+pyZ53yTuoiFQDdAAAAAAAAAsVp5qyhhrKeSCphZJA9ulzHNRUVD2ZBQVnl7ObdqWzt+H5H3K0se+1vdzo+lYF+9v2EanadVTxVNO+GdjXsemlyL1nMe1HBr8LXje0zP4LqHLuXeYvFVYpyNXpeTz0e44Bxqcn/TZp6+ktINkwNiuqwteI6iF+qldzZoup6dvpNbBRpeaTzQ9Vn01NRjnHftLsiyXWlu9rgraOVJYJWo5rmmTOcdi+L32m6Ms9Y/8AQap3g9XRHIv3L9p0YzJeJ3sGbxabvlnEtDbRZ5xz29F4AJ1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoKOA8dzrIaCjnq53aY4mK5zu5EzOTrxV1uM8VvlgZvZ62VWws7GeT6kRMybNvV6+D8KsooX6Zq1+7/AJqcXf8AXeYbYJhZjKaS/VTOfL4On+izoVU9JR1ETkyRjek4ZMaHTX1k956QkDAeF6fDFnjpYudMvOml63v619BtCdZVqJmVLlaRWNoeeyZb5bze/eVQAbNAAAAAAAAAAAAAAAAFDCYlw/QYgt76O5Qskjf19be9FM4UMTG7NbTSd4aRgiircOSPstwmfU0rM3UVS7pVnXG76SdXcbfPPFBE+WZ7WsY3U5zuCIh9ViafGqpYK2mkp6ljJIHt0uY7iip2KY22jaG1r89uayGsT4su+Nbm+xYN1tpPFqKxuaJ35O6kNywJgC34Zp97o5TcXeNO/LPj0o3sQ2ayWO3Wam3FspI6aPUrtLE61MoiGkY/Wyzk1nk8PF0j/wBjS8pkVJVMAAAAAAAAAAAAAAABYvEwGL7BBiKxz0FT5aZtcnS1ydCobB1BUNZjm6SzS847xeveHF90oJbZcJ6Kq5s9PJu3N9HX6F6Tykx7fcN6JYb5Ss8bwNR6fJcv2EOHBz4/CvMPqvCdb83p4v6+qrF0Sa2P06MnN9KLmdTbLsRpiLC9NUSO/SovAzfWTr9fScsEmbCb38H4nkt73+ArWc367UVfsz9hPosnJfl93O+JNF4+n8WO8OkAUauZU7L50AAAAAAAAAAAAAAAAAAAAAAAAAAAAAKIUeVQseBz/toWW+4/ttnpfH0sj+qr3ZqvsQnKy0EVstlLSRN0shjSNqehEQiq0W/4S273iqezVHb42e1zG5feTGiFfFXzTd09dm/h48Ne0Rv/AHfQAFhzAAAAAAAAAAAAAAAAAAAAAB83qRbhvaBLcNpFdZ36OQ8+GHt1x56vbkSHfqxtvsldVO5qQwvk7OhFU56tVDFaaDCWJ/Fqqq5K2aRzvGRzndXQnSQZrzWY2dHRYMeSl+f9o/d0qwvLI18Gil5O5wAAAAAAAAAAAAAAAAAAAAAwGM7Uy84brqB/62JdPpTinvORZo3w1EkT/lGOVrvSi5L70O1JW5p6TlLafbW23HV0gYzSx79830OyX7dRzdfTpF3rfhXU8uS2GfVqp7bNXOtl4oa1nN3UrJPYvH3ZniBy6zy23e2z058VqT6w7QoZd9Txys8R7Uc31nrQ1vZ5V8twXaKh3lUzPcmX3GyHpKTzVfH8tOS81/KoANmgAAAAAAAAAAAAAAAAAAAAAAAAAABa8uKZAa3YrIygvl8r/LrZ43Nd3NiY37UU2RCmRcaxGzM2m3cABswAAAAAAAAAAAAAAAAAAAAUcBpm1qq5Ns/vH04t3/SVG/eRDix+jZBhZzPH3+rV6GyLn7ciQdvlRucFo39rURt09uS5/cRzit+vZDhNn8qvua5PvKWefNP7PQ8Oxb4qT72/+nQ9nn5TbqWb9pGjvaiKe81bZvVcqwRZ5fOpmN9aJl9xtBap2cLNXlyWj8rgAbowAAAAAAAAAAAAAAAAAAUU51/KBp9GK6WfR8rS+N6Hf2nRfUQH+Ub/AIUs/wDmpPtaVNZG+KXa+H78utoh8AHEq+nX+11Lsek17O7Ov8mrfY5U+43ZDTNkcW62fWdP5LV7VVfvNzQ9Hj+yHx7Wfz7/ALyqADdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUFHAQz+UZUaLXaqfz51k9if2mkYod/3W4S+vJ7kU2P8oyfeXOzU/mxyO9qtT7lNWxM/wD7tcJM+nM72L/aczLPNe37PY8Pptp9P/8AKUz7F5t9gC3fR1N9jlQ3tCMdgE+vBixas91USN+xfvJPL2H7IeZ4hTk1OSPyqACVUAAAAAAAAAAAAAAAAAABRSAPyi5td7tUPmQPd38XIifYT9n0HMm2+s5bjqeJr9TIIGx+hfGX7UKmtn+E7nw7j59bWfZoABmMIW912xPaqJjNW9nTV6G853uQ4tI5rRD6Nqr+Fhvf2h1ThGj+D8OW6l/ZQMb7kM0fGnTKJEPt2npK9nx/JbmvMqgAy1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo4qUcBzj+UFLrxpSs/ZUie9y/gYfFLf+73B/+n+1p6dts+vH9V/JRRt+/wC8+eL4nfFxguX+Tlb7cl+449/vyPd6fyYNLH5SH+TrLqw/covMqvtY1SXk6iFPycJf0e8Rea+N39VSazoaW2+OHl+M15dZkj8qgAsOYAAAAAAAAAAAAAAAAAADz1EiMje9/kN1HIGKrj8LYkuNb/6id7m/Uzyb7kQ6Q2sXltnwXWvYvhpW7mPPznJl9iqvqOWsjl8Qv2o9n8J6XrbNP7BKv5P9n5ViCtuT2cyli3bXfTd0+7Iio6l2T2H4DwhSxSM0zzt303bqdxyX0JknqINFj5snN7Ol8S6vwdN4Ud5bowvAO2+dAAAAAAAAABQCoKZjMCoAAAAAAAAAAAAAAFAApqAFQAAAAAApmBUFMyoAAAACgFQAAAAAAACjipR/QByftUn320O9u8yVjfYxn4mw46g0bKsIP9H9Zjl+5DT8dya8X3x3+Vv+3/8Ar2El7R6fRsiw79Hce9hx483iS93knkjSVef8nKX+GLxF50THe9UJ86jnj8nh+WLK5vnUn2PT8TodC9o/5UPO8frtrrqgAtOMAFMwKgAAAAAAAAAAAAClq8Ciu4oYPF97isFjqq+ZfkmLpTzlXoQxaeWN21KTktFK+qFdvOIOW3yC1QP1R0XOk/zjk4J7F95Fh9q2rlrKyeqqX6p5ZFkkc7tXp/69B8f+uaeez38W+76rw3T10Wmiv+W4bLcPfnBiuBr2aqWnck0nTlwVMk9a/YdTxsazoNE2QYX/ADew2x87NNbVeEm7U81vqQ31qHY0uHko8BxvXfN6iZjtHSF4ALTjgAAAAAWOLuo89XJuaeV7U1K1quyDW1uWN2jYy2k23DlZyRjJq2t8qKLoZn0Iq9vcY+LaHeomMlumEK+Cke5PCxv16UVcs3Jp4IRJgl3wttDtb6znb2q3zmu45rkruPsOpFgZu9LiOkzPVytNmy6mZmJ22lDWKNpF6tmOJ7VSx03JYp4oW62qrsnI1V4596m2Y7xHfLVXUkVlgt8sb26pHVNQjHN49iqnDLPiRHtB0fGvVbv/ANZT6vTkw9u3z/xVB/7NPtU059olV+cyRGSZntKfVuVNBSQPraiGB8jfKkREVckzyVenpLKi/WqmijfVXKhiZL8mskzWo/0ZrxIY2zov5s4T+p/wMNTu9hp6bAFnvWuZ1VVSujc2R2bGIivyRqdXiobeIs5OJWpMxt2h0ViK5T01gnrbS6mnnRmqHeyI2N+aplm7o7TwYAvV1u1unlvkdHFOx+lraaRH8O12SrkpGlLM+b8nyffP1aF0t1ceCTJkh59k1xdacEYsrYebJAxJG+nQuXvM8/VmNdvePzG6apcQ2eGo5PNdKGKfVp3TqhqOz7Msz1srad9XydKmLf6dW61Jqy7cunI5y2Z2OlxFUX6W7M38kVO2RsjncWyOV3OTv5p7dhs81VjeolqZpp5+QP1STOVzl50XWojJ2YpxKZmvTunxl2t76ncMrqd0+rTu0lars06Uy6cyi3e38o3HLqbf6tO73ias+jLLPpOcsN//AFjZ/wDlan/ekPnN/wDWL/8AWk//AJUHiEcTnbfb12dM1VVBSwLLVTRwRt8Z73I1E9anho8QWivm3VFc6Opk8yKdrl4dyKQTtovdRWYqfbVe/kVE1ng29D1ciKqqnWphcUva++Utbha1V9EyKBvi0jo13qK5VXh3ZCcjOTie15rSOzqVq5lrpGx+M4xmG6t9bYqKolY5sksDHOa5uS5qnHh6TUttdymt+DZG0z3tkqpWQ6m8FyXNV4+hMvWbzO0br2TNyYvEe7GOL6Wjw1caux3KgnrqdvNjbI1/HNE4oi+kxuyXFtyxNTXGS7bjOnka1m6bpTJUz48VIpw/h+irdnF/us0P6dSyeBfq8TSjV4elV4+g2DZHcnWjBmKa9nOkgyk9aMI+ed3Lrrcl8tZnpGyaq+/2q3v0V9xo6Z/mzTNYvvU9NHX0tbFvqWpinh8+N6Ob7UOZMJVdBcLhcajFFNWXKeWLweiN02Tl6VyTo6sjPbGai52/Ej6Lc1jKGqifzZI3Na17UzRePQIy7+iXHxKb2jp0lOtdfLVQP0VtxpKZ/myztavsVT00NdS18e9oqmGePzono5Pahyvar42mxHPW4mt3wpI/Nrop+lj1VF4aujLoJ52YVmHa22VUuGabk0bpNVRBp06HqnZ6uozTJzJ9NrfHvyt3cvAj/Fu0i32O4fBtNBNX12rS6KHgjVXoRV7Teat+iknf5rVd7jmDAMj63aPbpannSS1T5HauOa5OUXvy7Ma7VXxWrSnqlav2kXKxbh+I8N1NJBL4skUyS+1O3uN8st5orvbGXCjmZJTPbq1dGWXTn2GlbcYIn4Ie9/6qeNzfWuX2Ka1sLq2PsGIqK4P/AEFjkc7W7g1HtcjvR4vvHP59mkajJj1HhXnpslSbFFijdofera2TzVqmIvszMnDURTRJNDIyRjk5rmuzRfQpzzjpcLTWOT81LW79HlRslZHGqRs49CuXxlXMy2Dq64M2OXt9HNNvInvbG5vSxi6Vdp9Sqo8TqV1/8SabeiYJ8R2WGfczXegjmb5DqliO9mZicbXuvoLIyqsCUVTI96Nbv5ka1W5LmrVzRFX1kC4Mvtjtkc8WIrKy4slk1b9zEe9iLwXgvT6uJuu1b4Lfs5svwHo+Dd+m4055I3S7Pp78zHibxuj+oeJim9Up4PudbcbHBVXZlNFVPz1tgkR7E48OPoPu7E1kbNufheg3+end8oZnn6MyFqOetpthj3W98zdVW5sjovGbGr+PR6jBYOvWGKWg+D8R2KGp3rl1VTWpI7Je3r4Z9KGfE22bfUOXkrb1ju6dikY9mpio5vah9DG2J9K+0UjqB6OpN0zdOTjzckyMg52lCR1azzRuuB5uUM8XWw9CBtNdlSyXoLyyX5NQQ44xM/f4kuv06uVv9dUJx2r0e72UQM0fxfce5Wt+8hKvj32LJ4vPuSt9suR0Ntah17M7g3zY2O/ouav3HKwR0yPZcQvy5NNH7It2BL/27f8ASo5P9+P+06Pb0nN2wL/x4/8A9nJ/vxnSLektaH+W5PxD/wB7P7LwCjlLbhqK7I0rG+P7VhaPRM/f1rvFp4uLvSvYh59qONGYWtWiDQ641HNhZ2dPOXuTI59tVtuuMMQbqF7566V2qSV/Q1M+le7uKWo1PJ5Kd3d4ZwmM9J1GedqQkRdt9w5R/giLcavFdIqO9uWRvGDtqFoxBM2nmV9FV+ZK5NLvQ7oNXbsRg5Bz7pNy3T4zWt0ejLpy9ZFmLMMXDC105PWM+lDOzoXvRepSLxNRj81+zpV0nC9b/DwTtZ1417XpmnQX5cCINjmO33OD4Hu0udbE3wMrv1rU6vShLzS9jyRkjeHmNVpcmlyTjuuABIrgAAFMypYoFHKiIncc77csU/Cl3jtFM/VS0rtUmnoWTj9hKG1LFjMM2GTdu/TajwcKenpd6szmF73vkke/nPe5XOd1qq8VU52uz8sckPWfDXDJy3+ZvHSOy0kTY5hN98vnLaln6FRO1c7ofJxyT1cFNLsFqqL5d6W30bPDyu8bqYnW5fQdX4UsVJh+0QUVGzSxjec7revWqlfRYOeeaezq/EXFIwY/Axd5ZqNMkLyjS2V+iPUdl8+lcMyJbztdijvHwfY7XJcpNW7a9rlTW7saiIqqneSLSXFFo6SWsZyaeoazwT3cUkc3NWZ9apkvsMRMT2QU1GO/aWWBZGvgy8ynAAALHoXlMgOdMWYNvWGcUfCtjo5amlin5RHum5qziqq1UTq45es3qn2iXCupo4rZhm8SVrsmu3kOmNnaurr9xJyxt6ym6Ya0pyqGPR+HaZpO27nTGtjus20+qqIbVWSwOq4HNlZC5W5IjM1zRMupT27brPcq/E8EtFbaypj5KjdUULnJnmvDghPqRsCsYa+HCKeG1mJjfvO6FdrVsuFbhvDLKWgrJ3xM8I2GFzlZzG9KInDoMdiCzXV+yTDtKy21j6uKdzpImwuV7EVZOKtRM06UN72lY8XB9ZRU7LbyvlDHyat5p06VROxe005dt7/mJn+sf3CG+THSZ5pdPF8NajVxOTFG8TGz7UNquDNhdVRPoaxtcr18A6FySfLIvi5Z9Bbssw5XTYUxNbbhR1NI+qakce/jczPmKmaZp25HzTbdJ8xfzeUf3R8d8nzF/tH9wx4+Lp1Tx8J6uJieTtGzAYVW9YNrLxT1Nkr531FMseqOFVZm3PJyu6MuKn12D/8AjaT/APHyf78Rla3bPymjnp/gJjd6xY9XKOjNMs/FNJwLiqLCd3+EIKN9TrgWHQ6RG8HK1c80b9BCP5jHW0dVb/SPEKXrtXpDL3G13ux7R5K2mtVTUyculqIWtjVWyMc52XOTh0OKUlnxBPtHpK+ts9fDruUc0jmwucxnPRy85EyyRENn+O9fmJP9Y/uFE23r/i//ALR/cM+Pi92/+j9ZvvtPfdTa/gu5S3z4ZtNM+pZK1u+jZxcx7eh2XZl9hs9q2gy1lGyKlw9eJLju+MXJ9LEd3vXqNaXbgvXYs/8A5H9wfHevzCn+tf3Df5jFv3T0+F9bTJN6U7pugU1LajYJcQYUq6ambqqmKk0LfOc3q9fFDQG7cn/MX+1L/wAg+PFeuxZ//KX/AJDM6rFMd1nJ8P6y9JpONqtoXEEODb9YobDcpN/IjnS7lybtOCOTLLiuTertU27ZLYKufDmIqC50dTSMrHJG3fxqzUisyzTM+Xx5L8xf7V/cK/Hiv+L3+1f3DWM+KPVSx/COspMTtM7fsxGEIbxs8xJO+6WqsnpJWbl0tNGsiKiLzXJl6+HeSxYsT1F5kkfDZK+ClbAsjZamPdK9/mtb09XSR78eS/4vf7V/cC7cV/xf/wBqX/kMxqcUdN0+H4Y12HpFJ2/s+OMblR32gniueELrTX/TpjfFTZ8/LgutOlDZdiGGrhZaO41VzhfBJVuj0xO4K1G58VTqz1e4wHx4r/i8n+tf3Cqbcl6rEif/ACv7g8fFE77tKfC+srl8Saf+k2y5aHZ9Zz/f8JXjCeM2XW00E1bbmT75u4arnNRV5zFRPSplfjzavj2J/wDNqPxafb476XrstQv+maL58U+qTU/DerzxG+Od4fDHuIK7GdrgtVjsl1+USSZ09MsaJlnwzXvX3HvhwHcLZssuNvh8JdKpyTSNj8rJU5idvBMj4fHdSfMk375oTbhS58bLUr/pmjx8Vp33Q/6Y1k2m96Tvts1C2Mvb8CXGyw4br3eH3jp9Kt6FRcslRFVeGXA2PZZWXq04YukUNhrKnRIk0epqs3qrparURU6kTM9Px3UvVZKj980u+O6l6rJUJ/pmmPGxR6osfwpraTFuWWt4zho7+rG2DC10pLvvPDN5Isbehc+jgq55ceBlsX4Yudv2W2S2MpZqmqiqlkkZA1X6NWtcuCfSRDIfHdS/MlR++aWrtvpeuy1K/wCmaZ8bF7s/6U1c808k9XtwRNc8P7OGfwFWVc/KZN5SOjVr92rlzVEcnE0jFVugxBcIPzTw5cqad+bZmvplijTs4dCces2n48KP5kqP3zfwCbcKX5lqP3zfwE58W3dtb4X1l6RSaTtCS8K0PwBhehoZ5c0pIEa57ujh08SKdo21aV8klvwzLpZxbJV6ezpRn4mExztQqMR2zkVBTzUED3eGdqRVenUmadCGN2a4EqMU1jJapj4rVE7nP/adHNT2kOTUTlnkwvR6DhOPRYvH1vp2hqfLbgyo5bvqnf6v4zzs8/rdpPux/Hb8QU77Zdn/AMI07NWv9sxOGfp7TP4rwhQ1+EJ7XRwsiY2PwOlqcxydC+05ssVzq8OXuCthZonp5NLmO6+pzVNfPprxzT0Xo8DjWC9aV2vHZ2K1cy2RckXI5/odtd1ZWR8toaTkurwm6zRzU7uPEnS21sNxt8FXTP1QSsRzXJ1oqZl/Hmpk7PL6rh+fR7eNDl1lLr2mMp2M1fwt4vdvdX3HRG0Km5TgS7w/5M/3IQpZ6febbtPm18jvYjl/An7EEO/sddF58D2+7Iq6enS7r8Vzb5cH4iECbAU148nf/kMnO9L4/wC32HRycDnf8nhf+1lV/wCz/wCJCcMVXeKx2OruE3iQMV2XavUntyN9J5cXVX43vl1u1fXZl9R4L3cqe0Wuetq3o2CJquc5xzJU7RMUTVnKPhWaPnamxsa3SidKJllx/sLb/jq8Ygsnwbc3sczWjtbG6VXLoRUTgqGk62u07LGH4b1HPHPMberH4ju9binED6qbW59Q7dwxN6UTPmtRDojZnhGLC1lYj2sdXStR0z+vPs9CZka7DMKctrPhyth8BBzafV1u63eon9rUzUxpcP8A5L92eOa2tdtHp/tjuqa/jDDlLiK0T0dUzUj05juti9SobCqBeKF2a80bS87jvOK3PVx7dKC4YWv74n64qqlfqjlbnkuXQ5O5TozZvjKnxTa0c9zG10TfDRdefaidink2qYKbia2b6iYxt0gb4N/RmnW1Tny03K5YWvnKKbXTV0TtMkbvK48WuT3nN66XJ+HsZjHxvTb/APlh2Ii95XMi/CG1e1XONkNzeygrfKa7xFXud0e0kCjuVJWcaapik72ORTo0yUv9svKZ9Jm087XrLIgoVN1dToMdeLjTWu3zVlZK2KCJupzndB7ZXoxMznPbDjZb7X/BVtm/g6nd4R7eiRyZovqT7SHPmjFTdf4dob67NFK9vVqeNsR1GJr5PWzc1niwxeYxOj1rxUwTW6+Yxj3a/JbxXuyLSYdimBuUyx3+5s8A12qljd1r56/ccbHSdRkfQ9TqMXCdLtX07flt2x/BfwBa+W1rP4Rqm87+Tb1NT1ElIeeolipad8sz9MbGq5zndCInFVLaGtp7hSR1FLKyWGVqOY9nFHIvQdylIpG0PmWp1U6jLN7z1l609xjsQRvnstdFD8o+B7W+lUXIuvNwZbbZV1sjdTKeJ8jm9ulM8jU8JbRrPiZUp2PfSVrv1EvSv1V6FNpmOylmyUr5JnrKMNjF0sdlq6594mhpq7JI43z8EyTxkRepc0TP0Hw2rYw/OO6UtJZnvdS0rtUb25oskvDJW+jqPltgpLRR4ok+CnP5VL4Sqib4iO4exVTiZ3YtgnlVQy+3OHTAx2qljd5a8U1r3dhV6/ZDz1Jy3v8AK07e6ZcNRVUFkoWXB+9q2wMSZ68FV+SZmVQoxOYXFt6eleWNgABsAAAAABa5C4AaBtF2ftxnUUUz659Lydit0tbqRc1RfuNRXYaxf/vcv7pPxJsKLw7iG+DHed7Qv4OJ6nT05MV9oQp8Rjfn2X9yn4j4i2/Ps37lPxJsBj5bH7JfrWt/UQl8RjPnp/7lPxHxGN+en/uU/Em0GPlcXsz9b1v6iEfiLb89P/cp+I+Itvz0/wDcp+JNwHymL2Prmt/UQn8Rjfnp/wC5T8R8Rrfnp/7n+0mwD5TF7H1vW/qIR+Ixvz0/9z/aV+I1vz0/9yn4k2gfKYvY+ua39RCC7DW/PT/3KfiV+I1vz0/9yn4k3Ax8pi9mfrmt/UQj8Rrfnp/7lPxHxGt+en/uU/Em4GflMXs1+t639RCfxGt+en/uU/EfEa356f8AuU/EmwD5TF7H1rW/qIS+Ixvz0/8Acp+I+Ixvz0/9yn4k2gfKYvY+t639RCXxGN+en/uU/Er8Rjfn2X9yn4k2AfK4vY+ta39RCnxGM+e3/uE/EfEYz5+m/cp+JNYMfK4vY+s639SUJ/EYz57m/cp+I+IyL57f+5T8SbAbfK4vZn61rf1JQr8RkXz7N+5T8SrNhkHl3qb+bCn3qTSDHyuL2Y+s639SUPQbD7ayVjp7pWSM8puTW592aISlaLbT2mjjpaONkcEbdLWtPd6ypJTFSn2wqajW59T/ADbbrVTNFzI8xBspsV6ucla/lNNJLzpGwSZNcvbkqdJIxapm9K37o8OfJgnfHOzmnaxgaDC0lDUW3XyKVu7c5XZrrTrX0pn7DcdgeI1qLdPZal3hKXwkP+bXpRPR95IWObCzEGHK2id47o1dG7senFq+0582Y1cti2hUUVV4OTW+lma7hlmi9PrRCjeng5omO0vTYc/1Hh9seTrenVt+EqPfbebo/RzIt7J7Uan/ABE41LdcMjfokX7PqZk21LF9cznRs3cLXdWaomf+6hKapnmhaxR0cTX5N8lfxEID2D03JscXiL9jEsfsk/sPf+UJff4pZYfK/SJvQmelPbn7D1bNKXkO1PFsHm87+k5Xff7iM9oFdNfMd3F1N4Vd/wAnha3jqy5qInrKmSeTFyw7ulx11Gv8a3asRLctg+G2V9RXXKqaySBjVp42u61XJXL78vabvVbH8NTT71jKmBufycUy6fRxNkwDYmYfw1Q0KJnIxmqR3a5eK+82XLjmWcWCkUiJhyNbxPLk1FslLTDxWy3U9sooaSjhZFBE1Gta3qRD3dBUKWXJm02neQAAWZdpouPNnlvxSzfZ8muDPFnY1OPYjk60N86ELcuxTW1IvG0pMOe+C/PjnaXLOIdm+IrNI/8AQ+WwftabnZp6OlD47PrfV02P7PvqOpg8Pzt5G5vUvah1Vp6egsWJiO1aCpXRxW/NEu3f4hy5cU4stYnp3Xt7yr1CcCOtqmO4sOUfJKJ7JLpK3mt/ZoufOUtXvFI3lxtNgvqMkY6R1lg9s2PORRvsVolyqn/xiVv6pi9SL2r95BDUL5pHzSSSzPfK97tTpHcVcvaptWzzBtRiy6aefHQxfLS/8KL2nDve+oyPo+lwYeD6bmv/AHn8sjspwQ/E1w5bUs/guB3O1frFTyU+86VpoWQU8cUTUaxjdLWt6MkPNaLbTWuihpaOJkcETdLWtbkZA7GDBGKuzwfEuI312Xnnt6Ndx3b6u7YXrqC3yMjqqiJWtc/o70X09BAuEcUXXAF3fb7hFNyVrvDUr+lv0mfb2KdAYqv9Jhy1cvr2zOgbI1vgm6l5y5JwNJukuEtpFLuY66Flwa3wcniSs9TvGTuN7fiXmddTe0Wpfa3s3Wnqrbiqxybl7Kmiqo1jdpdkuSpkqL2KQJtQwpb8LXCD4MrH+FcruTvcqvjy6HIvZn2lsFTiLZpe9D+dA/yeO6qU7W9jveeOw2m67Q8VyPmlfznaqqo6UhZ5qJ29SJ6yOb83Tbq52p1HzMRj5f4j1bNcHy4su8ldcNfwdE/VNK93GZ+eenPr71J7t1/sclXBbaC40UlRp8HBFK1VyanHJEXqNRxTie37PaWhstNa3ywOgXQjJEamWeSoufSvf3msbKsD3Bl0tWJeU0zaRzXybpupXKj2uand1ob0jl6Qtaf/AKa0Y8cbz6p3apUsjTwZeSu4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALHkD7acGVENat/tjHuY7+MNj6UVOh/AnosVjXpxaR5MUZI2la0ervpMniURvsOtEtuwstTVMe2etl33Pz1acsm559yElKUa1rE4IXKZpTkrsi1Gac2Sck+qD8YXj8zdpF0rXxPd8JUKbvT+0Th93vMBsSw++9YjkvFSzVBSu1aneVK7j7iS9p+A3Yv5DLTTMgq6d2lz5GquqNelOHX1m04WsVJh6z09vo2pojTi7revWq+sreFNsm89odj6hjx6Pkx/zJ6T+0MyxC8AuOEAAAAAAAAoUVciiqadtAxlS4WtqyvcklS/mwxNdxc78DW0xWN5SYcN81uSnd59pONqfC1v0MVktxlb4GLr+svcc0XCtqLhcJ62tfvZ5XanO/DuPpebnV3m6T1twmfJPK71N7k7EMrgjClbim5sp6bwcDMt9P1MTsTvOPly21N+Sr6Bw7Q4eE4PHz/cuwRhOtxTdNzTMe2la5N9P5idid509h6yUVitcFFQRJHDE31quXSveWYasVJh+2Q0VCzSxjenrVe1e81rbBiW4YXsdJU2p0LZJalI3OlbqTLS5V4Zp2IdDBgjDX8vG8b4zbVTNv6I9Hsq9ouH6W+LaXzTLVtmSnc1IXKiPXLLj6zcWr7yB8DYVZjbXii4V74qrlepzYWt0LoVqpxXPsN6uW1LDFsq1p5Kt072u0udBGr2tVOnihNEz/U85g1fTnzdI9GzYrsdPiOzT22se9sE2XOZkjmqioqZZ96EGY/2b/mzQcvpbqySBjvEn5sma8E0qnSvHuJNxDjRlTg+tuWEJoayeJqau2FvW5WLxXJOOXWQpeL1fMd3ehppU30/iwwQ8GZ+U5ezvVTTJMKfEcmG/wBsb29G0bPLx+dLPzYxFTPr4HtV0M/S+DLrV3UnYpMmEsNUWGbYykoE4eM6R3jPXrVTHbPMH0+FLXu+bLXS/LT6eLu5PoobjkSUjaOq7otLNMcWyd2rYqwVasTVdPUXVkzn07Va3RIrUyVUVc8unoMzZ7XT2m3wUVEzRTQN3cbeKqielTIKhVTdbjHSLc8R1VAASgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoVAAAAAAAAAAtVcvQUVSqcENM2gY1osLUPPdvK56LuoG9Lu9exDFrxWN5SYcN814pSOq/HuNKLC9ve+XwlS/mxxN6XL+BzLfLvW3y4Prbm/eTu8njk1OxO4X271t8uc9ZXzPkmc71N7k7jYdnmB6rFlZrfrgtUTvCT9Gr6Lfx6jj5sl9Tflp2e90WhwcHwePn+55cC4QrcW3DdQ+DoYnJvp+pO5O1TpnDlioLFa4aKghSNjOvrVetVXtPrY7PSWWgZSW+FkUDPFa37VXtPlPfLey8fBXKWNuL4t82LoVW9BfwaeMNfy8nxfjF9Zfr0r6QyUVRE9z2RvY6Ri6XNa7xVyzyXsLaqmp6lNNTDHKn02ov2nOaYgv+DMd11VcGP11EqyVEHkTMVeCtXuTLJfUpP8Ahy90V9tkdbb5kkjf7Wr1o5Ope4nreJ6POafV01EzTtMejC7Rk+DMA3h1vZuntgd8k3TlnwVeHcRFgTB1gvOFaq5Xa4zQOie9rljkRrYUToVc0XPPPP1nQVwpIq2jnpZ2aoZWrG5vaipkpzvf9l9/tlwkitdNy6ke7wb2ORFamfBHIvZ2muTdS4hivFotWu8ezG7OpJaXHdFFb372ColWGTU3JJYlReLm5r1cclJ/w9gyy2KtnrLZS7qeo8Z2rPT0rk1F8VOPUa5sswAzDkXLbm1kl1e30pC3zU7+1SSEy0mcdNo6puHaScePfJ/+L0QqASOqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoveWuUOUjraXtBgwzBJSUWie6PbzWdKM+k78DW94pHNKXBgyai/Jjjq9m0bHdJhai0MVk9xlb4OD717EOa7tcqu7XCetuEz553c5znd3QidicCy411RcKyerrZnzzyu1Oc77k+4lbZlsxfVSMuWImbuDg6GldwVe96dXoOTe+TV35a9nuMGn03BMHi5Z3uwmzXZ1UYikZW3PXHakXm9Sz+jPye86JttDT2+jZT0cLIoWJpaxiZIeiCJkMbGRsRrG+K1OhD6+g6OHBXFHR5HiHEcuuyc9+3std4inP212w3i04jfiKCZ8kDpGObKzxqZU8VF+j39/E6Cd0HlrKWGtp5IKljJIXtVrmO4o5F6UJLxu4ur0/j4+WJ6ois9bbNp1jW23ZrIL3TtzY9vT9dvai9ad5ptqrrvs0xPJDVMe+B/ykfQydueSPYvRn1e5eo9uP8F1WDbpHd7G97aFr9TXt8amXPhmvm96m4Wa42rafh/4MuyMgvETdXN4ORcvlGd3HihF69e7jVpM35J6ZI/5SZZblFdrfBXUy6oJ2JJH1LkvaZBWGr7OrJW2DDcFuuc0MslO6RrXRKqpoVyq3PPryU2rPhwLEO/j3mkc/cRCoASgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKdBaq5Fsj0YhD+1PaU23rJa7HMx1V4skzeKR9ydriPJkjHG8rGk0mTV5PDxshtR2kRWOKS32h7JLo9vOd0pCnavf3EBfpV2uH66rrqiT0ueq+k9ljs9yxNdOT0DHzzv50kjuhM16XKdGYAwDb8LU+v5euf8pO7p9CdiHO2yam34eunJpeB4eWnXJLW9muzKK07u5XxjJq7TqbF0sh/Fe8lpGNROCFWNREK9HFTpY8cY42h5HVarJqrzfJLQcdY/hwre7bQvh3scvOqHJ0xx9CKien7Dc6CqhrqaGemlbJBK3U1zeKOQ0fajgdmJ6bldEqRXSBvMd0JKnmO9+S95G2zLGc2FrnJZ7zrZQ69LkfwWmf3p1NX+0155rPVw76q+HNy5Ptns23a1jq52y6ssVg5tW9qOkla3U7N3itanaaVTY4xlhqvZ8LvqZfK3FZHlrT6LsuCmS2oNmsG0GhxJAxksMzY5I3eSqsTSrc+9FavtMBjjGNXjKrpKeCj3cDHJu4E5z3yLw6U+wjvfq5mr1F63tbmmJ9IenH2PK3FisoqKGaCi4eC6XTOXqXLpTPoQkHZRgB1mVl3vLP4Rc3wcX7FFROntd9hHGzf+Bto1DS3OnZv9b6dyPyVY3qnNVO/jl/OU6Zj+T7jbDHN5pWOG4/mJ8fLPmh9kQqATu+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAp1nye5GoualJnsYxXvyajet3QhBG1PaQ+4VD7Ph172w+LJO3PORfNZl9pFlyxjrut6PRZNXk5K/59nr2q7S+L7Rh+b6M1S3jl2tb395ouBsEXPFk7JufDQ6vCVK+V3N7V7zbNneyuat3FwxEzdUvjNpet/e7sTuJ2pKWGkp2Q0zGRsY3S1reCIVaYbZp58ju5uIYuHY/l9H1t6yxeFsOUGHKBlLQQoxPKd5T17VXrM0ity4F5CeONoFwse0KOFjJEt1K3TJE7gkyOyVXN9HV6FLkzFIeR1er8P8AiZE2HxlmjhYr5Hsaztc7JDx2e5U93tkFbRPZJBK3U1zf+ukhTaZDd8UbQ1w7TPfuIo2Oax3BiIqIrpHdvFcjNr8qLPqfDx89I33TbFdLfO/RDWU0j/oyNVSP9qeBGYgp/hC1tY26RN8XhlMnYvf3kaYs2dzYZoOW1V0ofosRrmvevY3tMVhW44ifd6GKzTVk9Ux/g4pJHOZkvTqRVyRpFOT+mYcjPrvFt4OWiR9kjYsR4fuWH7/DyllFIjWxy+MxFz4Z9KZKim3WvBmG8IyT3KGHQ+KNXLLLIr9DevLPoNhtFmpKWrkuXJoYrjVRsbUSM8rLPh7VU+98s1LfLe+iuMe9pn5amalbnl25KScvR0seliMcb9Zhz1hBlRinakyvhhfu+VLVOd1MjRVVufsRPWdKxJkzIxtlsdvs0G6ttHDTM69Dcs/SvSvrMq3rM0pyt9HpvAid+8rgAbLoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAop8ZpGRpqe/SVnkSOPU8iTEt0uuPLg+0YZfuLUx27qrh5K5dLW9pre3KmwYvEnzdI92G2g40rcVXD83cJ65GPdpkli/WdSpn1N48VNq2dbMaXD+7rbnoqbjp/mR9yJ1r3mz4NwfbMLUe6oI/DO+Umdkr3+lezuNlROBDTFvPPddz6/lp4Gn6V/5lciIhZI5jE1P8k+ikKbUNoV1seJ6q1W/kboGwM1NljVXZuRc8lRydxNadnF1GeMFOeUlWvF9hu9WlLQXSlmqHIumNrudw6eBhNpGEKTFNv0seyC6QtV1O/hn9VyeauRrmznZxVWC90t1nr4Zo2QK1rEaqORXohhNsFNiC34njv8ATa46WJrY4Z4HLnH1rrTvVfQazPTrCjmy2tp+bNVidnOK6jBt7ks971xUT36ZmO/8s/o1J9Ho+3tJUxti2zYajSufHDUXSWNWwtY1Nb29PF3U3gikaTxxbSLI+qgYyLFFFGm+ZHwSqj6lTv6fQpr2D8IXPFtw0eGjpadyRzVMua6NK+I3PpVOzqI4m1ekdXOpny46+Hj6xPaVrGX3aLiP9rO7yl4RUzF+xMvWvAn7AeDaLCdv3UDd7VP+WqHeM9fuTuPfhfD1vw9bGUtti0xt8Z3S569rl61M6vQSUpt1l09HofC8+XrZXIAEjpgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABRVKgDU77bqjEcnItb6a1frpI3Kj5/oNXqb2r1mdtduprZRsp6KFkEDPFjZwQ9jWtYXBnnnbYRCoAYUVDE19qt9bNrrKOmmkz8aSJqr7VTuMsq5EY7YrlcrL8CXe3vejKSpXeR8dL9SZIjvf7TEzy9UGovWlN79kjK9lNHzl0sa30IiIQjtP2kw1LKq0WPRLC5FZNUuyyy62s7fT38DW8abQrriljKKlhfTUr/ANVE5VfMvYqp0p3Iht+znZZoey54li1SeNHR9TOxX9q9xHN+fpVycmpvrP4WCOnuxGx3B91mulJfXvkoqWLxc/GnRUyVMl8nv7ifYYGRJzGMb6CkcLGM0Mbpb3cD7m1I5Y2dPS6WMFOUQAG60AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChiMSWWnv9oqrdWpnDUN0rl0t7FTvRclMx1FuQa2rFo2loeCtnNtwzI+o1crrfJnkbkrU7Eb0J6TfGpknAuKKYrGzTHipijakKgAylAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/2Q==" alt="عيادة الواحات — Clinique des Oasis" />
+        </div>
+        <div class="brand-text">
+          <h1 id="app-title" class="brand-title truncate"></h1>
+          <p id="clinic-name-label" class="brand-clinic truncate"></p>
+          <p id="today-date-label" class="brand-date truncate"></p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button id="btn-toggle-lang" type="button" class="tap-btn btn-lang" aria-label="Changer la langue">FR</button>
+
+        <button id="btn-toggle-theme" type="button" class="tap-btn btn-icon standalone-only" aria-label="Theme">
+          <svg id="theme-icon-moon" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="theme-icon-sun" class="ico hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+
+        <button id="btn-open-add-header" type="button" class="tap-btn btn-primary">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span id="lbl-add-desktop" class="label-desktop"></span>
+          <span id="lbl-add-mobile" class="label-mobile"></span>
+        </button>
+
+        <button id="btn-open-settings" type="button" class="tap-btn btn-icon" aria-label="Settings">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Storage Warning -->
+    <div id="storage-warning" class="warning-banner hidden">
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <path d="M12 9v4M12 17h.01"/>
+      </svg>
+      <span id="lbl-storage-warning"></span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-bar no-print" role="tablist">
+      <button type="button" role="tab" data-tab="counter" id="tab-counter" class="tab-btn active"></button>
+      <button type="button" role="tab" data-tab="logbook" id="tab-logbook" class="tab-btn">
+        <span id="lbl-tab-log"></span>
+        <span id="log-count-badge" class="tab-badge tabular-nums">0</span>
+      </button>
+      <button type="button" role="tab" data-tab="stats" id="tab-stats" class="tab-btn"></button>
+    </nav>
+
+    <!-- Separate Category Counters (4 strictly independent buckets) -->
+    <section class="kpi-section" aria-label="Separate counters">
+      <div class="kpi-toolbar">
+        <div class="segmented" id="kpi-scope-switch">
+          <button type="button" data-scope="today" class="seg-btn scope-btn active"></button>
+          <button type="button" data-scope="week" class="seg-btn scope-btn"></button>
+          <button type="button" data-scope="month" class="seg-btn scope-btn"></button>
+          <button type="button" data-scope="all" class="seg-btn scope-btn"></button>
+        </div>
+        <span id="kpi-separate-note" class="kpi-scope-note"></span>
+      </div>
+
+      <div class="kpi-grid">
+        <button type="button" class="kpi-card" data-jump-category="planned" style="--cat-color: var(--primary);">
+          <div class="kpi-head">
+            <span class="kpi-label"><span class="dot-swatch" style="background:var(--primary);"></span><span id="kpi-lbl-planned"></span></span>
+          </div>
+          <div id="kpi-val-planned" class="kpi-value tabular-nums">0</div>
+          <div id="kpi-sub-planned" class="kpi-sub tabular-nums"></div>
+        </button>
+
+        <button type="button" class="kpi-card" data-jump-category="urgent" style="--cat-color: var(--error);">
+          <div class="kpi-head">
+            <span class="kpi-label"><span class="dot-swatch" style="background:var(--error);"></span><span id="kpi-lbl-urgent"></span></span>
+          </div>
+          <div id="kpi-val-urgent" class="kpi-value tabular-nums">0</div>
+          <div id="kpi-sub-urgent" class="kpi-sub tabular-nums"></div>
+        </button>
+
+        <button type="button" class="kpi-card" data-jump-category="fibro" style="--cat-color: var(--warning);">
+          <div class="kpi-head">
+            <span class="kpi-label"><span class="dot-swatch" style="background:var(--warning);"></span><span id="kpi-lbl-fibro"></span></span>
+          </div>
+          <div id="kpi-val-fibro" class="kpi-value tabular-nums">0</div>
+          <div id="kpi-sub-fibro" class="kpi-sub tabular-nums"></div>
+        </button>
+
+        <button type="button" class="kpi-card" data-jump-category="radio" style="--cat-color: var(--link);">
+          <div class="kpi-head">
+            <span class="kpi-label"><span class="dot-swatch" style="background:var(--link);"></span><span id="kpi-lbl-radio"></span></span>
+          </div>
+          <div id="kpi-val-radio" class="kpi-value tabular-nums">0</div>
+          <div id="kpi-sub-radio" class="kpi-sub tabular-nums"></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================= TAB: COUNTER ======================= -->
+    <main id="panel-counter" class="section-stack">
+
+      <section class="card card-padded">
+        <!-- Section 1: Bloc opératoire (Planned vs Urgent kept strictly separate) -->
+        <div class="block-head">
+          <div class="block-title-wrap">
+            <h2 id="lbl-bloc-title" class="block-title"></h2>
+            <p id="lbl-bloc-sub" class="block-sub"></p>
+          </div>
+          <div class="block-actions">
+            <div class="mode-switch" role="group">
+              <button id="btn-mode-planned" type="button" class="mode-btn active-planned">
+                <span class="dot-swatch" style="background:currentColor;"></span>
+                <span id="lbl-mode-planned"></span>
+              </button>
+              <button id="btn-mode-urgent" type="button" class="mode-btn">
+                <span class="dot-swatch" style="background:currentColor;"></span>
+                <span id="lbl-mode-urgent"></span>
+              </button>
+            </div>
+            <button id="btn-undo" type="button" disabled class="tap-btn btn-outline">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 14 4 9l5-5"/>
+                <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+              </svg>
+              <span id="lbl-undo"></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="quick-or-grid" class="quick-grid"></div>
+
+        <!-- Section 2: Hors Bloc (Fibro & Radio each completely on its own) -->
+        <div class="hors-bloc-divider">
+          <div class="block-head" style="margin-bottom:10px;">
+            <div class="block-title-wrap">
+              <h2 id="lbl-horsbloc-title" class="block-title"></h2>
+              <p id="lbl-horsbloc-sub" class="block-sub"></p>
+            </div>
+          </div>
+          <div id="quick-horsbloc-grid" class="hors-bloc-grid"></div>
+        </div>
+
+        <!-- Monthly Goal (configured for a specific category) -->
+        <div id="goal-block" class="goal-block">
+          <div class="goal-row">
+            <span><span id="goal-label-prefix"></span>: <strong id="goal-progress-text" class="tabular-nums">0 / 0</strong></span>
+            <button id="btn-edit-goal" type="button" class="btn-link"></button>
+          </div>
+          <div id="goal-bar-wrap" class="progress-track">
+            <div id="goal-bar-fill" class="progress-fill" style="width: 0%; background: var(--primary);"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Today's Entries -->
+      <section class="card card-overflow">
+        <div class="card-header">
+          <h2 id="lbl-today-cases-title" class="card-title"></h2>
+          <button id="btn-view-all-log" type="button" class="btn-link"></button>
+        </div>
+        <div id="today-list" class="record-list"></div>
+      </section>
+
+    </main>
+
+    <!-- ======================= TAB: LOGBOOK ======================= -->
+    <section id="panel-logbook" class="section-stack hidden">
+      <div class="card card-padded">
+        <div class="filter-row">
+          <div class="search-wrap">
+            <svg class="ico-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="filter-search" type="search" class="input with-search" />
+          </div>
+          <div class="filter-selects">
+            <select id="filter-category" class="select select-compact"></select>
+            <select id="filter-type" class="select select-compact"></select>
+            <select id="filter-period" class="select select-compact"></select>
+          </div>
+        </div>
+
+        <div class="filter-footer">
+          <span id="log-summary-text" class="tabular-nums"></span>
+          <button id="btn-export-csv-inline" type="button" class="btn-link" style="display:inline-flex;align-items:center;gap:5px;">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="lbl-export-inline"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card card-overflow">
+        <div id="log-list" class="record-list"></div>
+      </div>
+    </section>
+
+    <!-- ======================= TAB: STATS ======================= -->
+    <section id="panel-stats" class="section-stack hidden">
+
+      <div class="stats-top">
+        <div class="segmented">
+          <button type="button" data-chart-mode="7d" class="seg-btn chart-mode-btn active"></button>
+          <button type="button" data-chart-mode="6m" class="seg-btn chart-mode-btn"></button>
+        </div>
+        <div class="segmented" id="stats-cat-switch">
+          <button type="button" data-stat-cat="all" class="seg-btn stat-cat-btn active"></button>
+          <button type="button" data-stat-cat="planned" class="seg-btn stat-cat-btn"></button>
+          <button type="button" data-stat-cat="urgent" class="seg-btn stat-cat-btn"></button>
+          <button type="button" data-stat-cat="fibro" class="seg-btn stat-cat-btn"></button>
+          <button type="button" data-stat-cat="radio" class="seg-btn stat-cat-btn"></button>
+        </div>
+      </div>
+
+      <div class="card card-padded">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <h2 id="bar-chart-title" class="card-title"></h2>
+          <span id="bar-chart-total" class="helper-text tabular-nums"></span>
+        </div>
+        <div id="bar-chart-legend" class="stats-legend"></div>
+        <div id="bar-chart-container" style="width:100%;"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card card-padded">
+          <h2 id="lbl-cat-breakdown-title" class="card-title" style="margin-bottom:14px;"></h2>
+          <div id="category-breakdown" class="breakdown-list"></div>
+
+          <div class="stats-divider">
+            <h2 id="lbl-spec-breakdown-title" class="card-title" style="margin-bottom:10px;"></h2>
+            <div id="specialty-breakdown" class="breakdown-list" style="gap:8px;"></div>
+          </div>
+        </div>
+
+        <div class="card card-padded">
+          <h2 id="lbl-type-breakdown-title" class="card-title" style="margin-bottom:14px;"></h2>
+          <div id="type-breakdown" class="breakdown-list"></div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- ======================= MODAL: ADD / EDIT CASE ======================= -->
+  <div id="modal-case" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-case-title">
+    <div class="modal-scrim" data-close-modal="modal-case"></div>
+    <form id="form-case" class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-case-title" class="modal-title"></h3>
+        <button type="button" data-close-modal="modal-case" class="modal-close" aria-label="Close">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="case-id" />
+
+      <div class="field">
+        <label id="lbl-form-type" class="field-label"></label>
+        <div id="modal-type-options" class="modal-grid-2"></div>
+      </div>
+
+      <div class="modal-grid-2">
+        <div class="field">
+          <label id="lbl-form-urgency" for="case-urgency" class="field-label"></label>
+          <select id="case-urgency" class="select"></select>
+        </div>
+        <div class="field">
+          <label id="lbl-form-asa" for="case-asa" class="field-label"></label>
+          <select id="case-asa" class="select"></select>
+        </div>
+      </div>
+
+      <div class="modal-grid-sm-2">
+        <div class="field">
+          <label id="lbl-form-specialty" for="case-specialty" class="field-label"></label>
+          <select id="case-specialty" class="select"></select>
+        </div>
+        <div class="field">
+          <label id="lbl-form-patient" for="case-patient" class="field-label"></label>
+          <input id="case-patient" type="text" class="input" />
+        </div>
+      </div>
+
+      <div class="modal-grid-sm-3">
+        <div class="field">
+          <label id="lbl-form-age" for="case-age" class="field-label"></label>
+          <input id="case-age" type="number" min="0" max="130" class="input tabular-nums" />
+        </div>
+        <div class="field">
+          <label id="lbl-form-datetime" for="case-datetime" class="field-label"></label>
+          <input id="case-datetime" type="datetime-local" class="input tabular-nums" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="lbl-form-notes" for="case-notes" class="field-label"></label>
+        <textarea id="case-notes" rows="2" class="textarea"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-cancel-case" type="button" data-close-modal="modal-case" class="tap-btn btn-secondary"></button>
+        <button id="btn-save-case" type="submit" class="tap-btn btn-primary" style="padding:9px 20px;"></button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================= MODAL: SETTINGS & DATA ======================= -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-scrim" data-close-modal="modal-settings"></div>
+    <div class="modal-sheet sm">
+      <div class="modal-head">
+        <h3 id="modal-settings-title" class="modal-title"></h3>
+        <button type="button" data-close-modal="modal-settings" class="modal-close" aria-label="Close">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Language Selector -->
+      <div class="field">
+        <label id="lbl-settings-lang" class="field-label"></label>
+        <div class="modal-grid-2">
+          <button type="button" data-set-lang="ar" class="tap-btn btn-outline lang-choice-btn">العربية (AR)</button>
+          <button type="button" data-set-lang="fr" class="tap-btn btn-outline lang-choice-btn">Français (FR)</button>
+        </div>
+      </div>
+
+      <!-- Monthly Goal -->
+      <div class="settings-divider">
+        <label id="lbl-settings-goal" for="input-monthly-goal" class="field-label"></label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input id="input-monthly-goal" type="number" min="0" max="2000" class="input tabular-nums" />
+          <select id="select-goal-category" class="select select-compact"></select>
+          <button id="btn-save-goal" type="button" class="tap-btn btn-primary" style="flex-shrink:0;"></button>
+        </div>
+        <p id="lbl-goal-hint" class="helper-text"></p>
+      </div>
+
+      <!-- Export / Import -->
+      <div class="settings-divider">
+        <div id="lbl-settings-data" class="field-label"></div>
+        <button id="btn-install-pwa" type="button" class="tap-btn btn-primary settings-action hidden">
+          <span id="lbl-install-pwa">تثبيت التطبيق على الهاتف</span>
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </button>
+        <button id="btn-export-csv" type="button" class="tap-btn btn-secondary settings-action">
+          <span id="lbl-export-csv"></span>
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button id="btn-export-json" type="button" class="tap-btn btn-secondary settings-action">
+          <span id="lbl-export-json"></span>
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        </button>
+        <label class="tap-btn btn-outline settings-action" style="cursor:pointer;">
+          <span id="lbl-import-json"></span>
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+        <button id="btn-load-demo" type="button" class="tap-btn btn-outline settings-action">
+          <span id="lbl-load-demo"></span>
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-divider">
+        <button id="btn-request-reset" type="button" class="tap-btn btn-danger" style="width:100%;">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <span id="lbl-reset-all"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: CONFIRM ======================= -->
+  <div id="modal-confirm" class="modal-backdrop center hidden" role="dialog" aria-modal="true">
+    <div class="modal-scrim" data-close-modal="modal-confirm"></div>
+    <div class="modal-sheet xs">
+      <h3 id="confirm-title" class="modal-title"></h3>
+      <p id="confirm-message" style="font-size:13.5px;color:var(--muted-foreground);"></p>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" type="button" data-close-modal="modal-confirm" class="tap-btn btn-secondary"></button>
+        <button id="btn-confirm-ok" type="button" class="tap-btn btn-danger-solid"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden no-print">
+    <span id="toast-message" class="truncate"></span>
+    <button id="toast-undo-btn" type="button" class="btn-link hidden" style="flex-shrink:0;"></button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'anesthesia_counter_v1';
+      const THEME_KEY = 'anesthesia_theme_v1';
+      const LANG_KEY = 'anesthesia_lang_v1';
+
+      /* 4 strictly independent categories:
+         - planned: Bloc opératoire (Programme)
+         - urgent:  Urgences (never counted with Programme)
+         - fibro:   Fibroscopie (counted completely separately)
+         - radio:   Radiologie (counted completely separately) */
+      const CATEGORIES = [
+        { id: 'planned', colorVar: '--primary', tagClass: 'tag-planned' },
+        { id: 'urgent',  colorVar: '--error',   tagClass: 'tag-urgent'  },
+        { id: 'fibro',   colorVar: '--warning', tagClass: 'tag-fibro'   },
+        { id: 'radio',   colorVar: '--link',    tagClass: 'tag-radio'   }
+      ];
+      const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+      const OR_TYPES = [
+        { id: 'general',  short: 'AG',       colorVar: '--chart-1', group: 'or' },
+        { id: 'spinal',   short: 'Rachi',    colorVar: '--chart-2', group: 'or' },
+        { id: 'regional', short: 'ALR',      colorVar: '--chart-3', group: 'or' },
+        { id: 'epidural', short: 'APD',      colorVar: '--chart-4', group: 'or' },
+        { id: 'sedation', short: 'Sédation', colorVar: '--chart-5', group: 'or' },
+        { id: 'combined', short: 'Autre',    colorVar: '--chart-6', group: 'or' }
+      ];
+
+      const HORS_BLOC_TYPES = [
+        { id: 'sedation_fibro', short: 'Fibroscopie', colorVar: '--warning', group: 'hors', category: 'fibro', defaultSpecialty: 'تنظير / فيبرو' },
+        { id: 'sedation_radio', short: 'TDM / IRM',   colorVar: '--link',    group: 'hors', category: 'radio', defaultSpecialty: 'مصلحة الأشعة' }
+      ];
+
+      const ANESTHESIA_TYPES = [...OR_TYPES, ...HORS_BLOC_TYPES];
+      const TYPE_MAP = Object.fromEntries(ANESTHESIA_TYPES.map(t => [t.id, t]));
+
+      /* Canonical Arabic values preserved for backward compatibility with saved data */
+      const SPECIALTIES = [
+        { value: 'جراحة عامة',       ar: 'جراحة عامة',                 fr: 'Chirurgie générale' },
+        { value: 'عظام ومفاصل',      ar: 'عظام ومفاصل',                fr: 'Orthopédie / Trauma' },
+        { value: 'نساء وتوليد',      ar: 'نساء وتوليد',                fr: 'Gynécologie-Obstétrique' },
+        { value: 'مسالك بولية',      ar: 'مسالك بولية',                fr: 'Urologie' },
+        { value: 'أنف وأذن وحنجرة',  ar: 'أنف وأذن وحنجرة',            fr: 'ORL' },
+        { value: 'جراحة أطفال',      ar: 'جراحة أطفال',                fr: 'Chirurgie pédiatrique' },
+        { value: 'جراحة أعصاب',      ar: 'جراحة أعصاب',                fr: 'Neurochirurgie' },
+        { value: 'جراحة قلب وصدر',   ar: 'جراحة قلب وصدر',             fr: 'Cardio-thoracique' },
+        { value: 'طب عيون',          ar: 'طب عيون',                    fr: 'Ophtalmologie' },
+        { value: 'فك وأسنان',        ar: 'فك وأسنان',                  fr: 'Stomatologie / Maxillo' },
+        { value: 'مناظير وتداخلية',  ar: 'مناظير وتداخلية',            fr: 'Endoscopie interventionnelle' },
+        { value: 'تنظير / فيبرو',    ar: 'تنظير / فيبرو (Fibroscopie)', fr: 'Fibroscopie' },
+        { value: 'مصلحة الأشعة',     ar: 'مصلحة الأشعة (TDM / IRM)',   fr: 'Radiologie (TDM / IRM)' },
+        { value: 'أخرى',             ar: 'أخرى',                       fr: 'Autre' }
+      ];
+      const SPEC_MAP = Object.fromEntries(SPECIALTIES.map(s => [s.value, s]));
+
+      const I18N = {
+        ar: {
+          pageTitle: 'عداد التخدير — عيادة الواحات',
+          clinicName: 'عيادة الواحات — Clinique des Oasis',
+          appTitle: 'عداد التخدير',
+          addDesktop: 'تسجيل بالتفاصيل',
+          addMobile: 'تفاصيل',
+          storageWarning: 'التخزين المحلي غير متاح في هذه النافذة؛ يتم حفظ البيانات مؤقتاً فقط. استخدم "تصدير" للاحتفاظ بنسخة.',
+          tabCounter: 'العداد السريع',
+          tabLog: 'السجل',
+          tabStats: 'الإحصائيات',
+          scopeToday: 'اليوم',
+          scopeWeek: '7 أيام',
+          scopeMonth: 'الشهر',
+          scopeAll: 'الإجمالي',
+          separateNote: 'كل قسم يُحسب وحده بشكل مستقل',
+          catPlanned: 'مبرمجة',
+          catUrgent: 'طوارئ',
+          catFibro: 'فيبرو',
+          catRadio: 'الأشعة',
+          monthShortPrefix: 'الشهر',
+          todayShortPrefix: 'اليوم',
+          totalShortPrefix: 'الكل',
+          blocTitle: 'قاعة العمليات',
+          blocSubPlanned: 'اختر نوع التخدير للإضافة إلى عداد المبرمجة فقط',
+          blocSubUrgent: 'وضع الطوارئ مفعّل — الإضافة إلى عداد الطوارئ فقط',
+          undo: 'تراجع',
+          horsBlocTitle: 'خارج قاعة العمليات (كل قسم وحده)',
+          horsBlocSub: 'الفيبرو ومصلحة الأشعة منفصلان تماماً عن المبرمجة والطوارئ',
+          goalPrefix: 'الهدف الشهري',
+          editGoal: 'تعديل الهدف',
+          goalUnset: 'غير محدد',
+          todayCasesTitle: 'حالات اليوم',
+          viewAllLog: 'عرض السجل الكامل',
+          emptyTodayTitle: 'لم تسجل أي حالة اليوم بعد',
+          emptyTodaySub: 'اختر نوع التخدير أعلاه لتسجيل أول مريض',
+          emptyLogTitle: 'السجل فارغ حالياً',
+          emptyLogSub: 'ابدأ بإضافة المرضى من تبويب العداد السريع.',
+          emptyFilterTitle: 'لا توجد حالات مطابقة للبحث',
+          emptyFilterSub: 'جرّب تغيير خيارات التصفية.',
+          searchPlaceholder: 'ابحث بالاسم، التخصص، أو الملاحظات...',
+          allCategories: 'كل الأقسام',
+          allTypes: 'كل الأنواع',
+          allTime: 'كل الأوقات',
+          periodToday: 'اليوم',
+          periodWeek: 'آخر 7 أيام',
+          periodMonth: 'هذا الشهر',
+          periodYear: 'هذا العام',
+          logSummary: (n, total) => `${n} حالة مطابقة من أصل ${total}`,
+          exportInline: 'تصدير CSV (Excel)',
+          chart7d: 'آخر 7 أيام',
+          chart6m: 'آخر 6 أشهر',
+          statAll: 'الكل (مفصّل)',
+          chartTitle7d: 'النشاط اليومي (آخر 7 أيام)',
+          chartTitle6m: 'النشاط الشهري (آخر 6 أشهر)',
+          caseWord: 'حالة',
+          casesCount: n => `${n} حالة`,
+          catBreakdownTitle: 'توزيع الأقسام المستقلة',
+          specBreakdownTitle: 'أكثر التخصصات',
+          typeBreakdownTitle: 'التوزيع حسب نوع التخدير',
+          noDataYet: 'سجّل حالات لعرض الإحصائيات',
+          noSpecYet: 'أضف التخصص عند التسجيل لعرض الترتيب هنا',
+          modalAddTitle: 'تسجيل مريض بالتفاصيل',
+          modalEditTitle: 'تعديل بيانات الحالة',
+          formType: 'نوع التخدير *',
+          formUrgency: 'طبيعة الحالة',
+          optPlanned: 'مبرمجة (Programme)',
+          optUrgent: 'طوارئ (Urgence)',
+          formAsa: 'تصنيف ASA',
+          unspecified: 'غير محدد',
+          formSpecialty: 'التخصص / المصلحة',
+          formPatient: 'اسم المريض أو رمزه (اختياري)',
+          patientPlaceholder: 'مثال: م.أ أو رقم ملف',
+          formAge: 'العمر (اختياري)',
+          agePlaceholder: 'سنة',
+          ageSuffix: 'سنة',
+          formDatetime: 'التاريخ والوقت',
+          formNotes: 'ملاحظات (اختياري)',
+          notesPlaceholder: 'أي ملاحظة سريرية أو اسم العملية...',
+          cancel: 'إلغاء',
+          saveCase: 'حفظ الحالة',
+          settingsTitle: 'الإعدادات والنسخ الاحتياطي',
+          settingsLang: 'اللغة / Langue',
+          settingsGoal: 'الهدف الشهري (عدد الحالات)',
+          goalPlaceholder: 'مثلاً: 60',
+          save: 'حفظ',
+          goalHint: 'اختر القسم الذي يُحسب عليه الهدف، أو اضبط العدد على 0 لإخفائه.',
+          settingsData: 'إدارة البيانات',
+          exportCsv: 'تصدير ملف Excel (CSV)',
+          exportJson: 'حفظ نسخة احتياطية (JSON)',
+          importJson: 'استيراد نسخة احتياطية (JSON)',
+          loadDemo: 'إضافة بيانات تجريبية للمعاينة',
+          resetAll: 'مسح جميع البيانات وتصفير العداد',
+          confirmDeleteTitle: 'حذف الحالة',
+          confirmDeleteMsg: 'هل تريد حذف هذا السجل؟ لا يمكن التراجع عن هذه العملية.',
+          confirmDeleteBtn: 'حذف',
+          confirmResetTitle: 'مسح جميع البيانات',
+          confirmResetMsg: 'سيتم حذف جميع الحالات المسجلة وتصفير العدادات نهائياً. يُنصح بحفظ نسخة احتياطية أولاً.',
+          confirmResetBtn: 'مسح الكل',
+          toastAdded: (lbl, catLbl) => `تم تسجيل: ${lbl} (${catLbl})`,
+          toastUpdated: 'تم تحديث بيانات الحالة',
+          toastUndone: lbl => `تم التراجع عن: ${lbl}`,
+          toastDeleted: 'تم حذف الحالة',
+          toastNoExport: 'لا توجد حالات لتصديرها',
+          toastCsvOk: 'تم تصدير ملف CSV بنجاح',
+          toastJsonOk: 'تم حفظ النسخة الاحتياطية',
+          toastImportOk: n => `تم استيراد ${n} حالة بنجاح`,
+          toastImportErr: 'تعذّر قراءة ملف النسخة الاحتياطية',
+          toastDemoOk: 'تمت إضافة 28 حالة تجريبية (مبرمجة، طوارئ، فيبرو، أشعة)',
+          toastResetOk: 'تم تصفير جميع البيانات',
+          toastGoalSaved: n => n > 0 ? `تم تعيين الهدف الشهري إلى ${n}` : 'تم إخفاء شريط الهدف',
+          todayLabel: 'اليوم',
+          yesterdayLabel: 'أمس',
+          days: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
+          months: ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+          csvHeaders: ['التاريخ', 'الوقت', 'القسم', 'نوع التخدير', 'الاختصار', 'الطبيعة', 'التخصص', 'المريض/الرمز', 'العمر', 'ASA', 'ملاحظات'],
+          demoPatientPrefix: 'حالة',
+          editLabel: 'تعديل',
+          deleteLabel: 'حذف',
+          types: {
+            general: 'تخدير عام',
+            spinal: 'تخدير نصفي',
+            regional: 'موضعي / طرفي',
+            epidural: 'فوق الجافية',
+            sedation: 'تهدئة وريدية',
+            combined: 'مختلط / آخر',
+            sedation_fibro: 'تهدئة فيبرو',
+            sedation_radio: 'تهدئة الأشعة'
+          }
+        },
+        fr: {
+          pageTitle: "Compteur d'Anesthésie — Clinique des Oasis",
+          clinicName: "Clinique des Oasis — عيادة الواحات",
+          appTitle: "Compteur d'Anesthésie",
+          addDesktop: 'Nouveau cas détaillé',
+          addMobile: 'Détails',
+          storageWarning: "Stockage local indisponible dans cette fenêtre ; données temporaires uniquement. Exportez une sauvegarde.",
+          tabCounter: 'Compteur',
+          tabLog: 'Journal',
+          tabStats: 'Statistiques',
+          scopeToday: "Aujourd'hui",
+          scopeWeek: '7 jours',
+          scopeMonth: 'Ce mois',
+          scopeAll: 'Total',
+          separateNote: 'Chaque catégorie est comptée séparément',
+          catPlanned: 'Programme',
+          catUrgent: 'Urgences',
+          catFibro: 'Fibroscopie',
+          catRadio: 'Radiologie',
+          monthShortPrefix: 'Mois',
+          todayShortPrefix: 'Auj.',
+          totalShortPrefix: 'Total',
+          blocTitle: 'Bloc opératoire',
+          blocSubPlanned: 'Touchez un type pour ajouter au Programme uniquement',
+          blocSubUrgent: 'Mode Urgence actif — ajout au compteur Urgences uniquement',
+          undo: 'Annuler',
+          horsBlocTitle: 'Hors bloc (comptés séparément)',
+          horsBlocSub: 'Fibroscopie et Radiologie sont séparés du Programme et des Urgences',
+          goalPrefix: 'Objectif mensuel',
+          editGoal: 'Modifier',
+          goalUnset: 'Non défini',
+          todayCasesTitle: "Cas d'aujourd'hui",
+          viewAllLog: 'Voir tout le journal',
+          emptyTodayTitle: "Aucun cas enregistré aujourd'hui",
+          emptyTodaySub: 'Choisissez un type ci-dessus pour ajouter un patient',
+          emptyLogTitle: 'Le journal est vide',
+          emptyLogSub: 'Ajoutez vos patients depuis l’onglet Compteur.',
+          emptyFilterTitle: 'Aucun résultat correspondant',
+          emptyFilterSub: 'Essayez de modifier les filtres.',
+          searchPlaceholder: 'Rechercher par patient, spécialité ou notes...',
+          allCategories: 'Toutes catégories',
+          allTypes: 'Tous types',
+          allTime: 'Toute période',
+          periodToday: "Aujourd'hui",
+          periodWeek: '7 derniers jours',
+          periodMonth: 'Ce mois',
+          periodYear: 'Cette année',
+          logSummary: (n, total) => `${n} cas affichés sur ${total}`,
+          exportInline: 'Exporter CSV (Excel)',
+          chart7d: '7 derniers jours',
+          chart6m: '6 derniers mois',
+          statAll: 'Tout (séparé)',
+          chartTitle7d: 'Activité quotidienne (7 jours)',
+          chartTitle6m: 'Activité mensuelle (6 mois)',
+          caseWord: 'cas',
+          casesCount: n => `${n} cas`,
+          catBreakdownTitle: 'Répartition par catégorie',
+          specBreakdownTitle: 'Top spécialités / services',
+          typeBreakdownTitle: "Répartition par type d'anesthésie",
+          noDataYet: 'Enregistrez des cas pour afficher les statistiques',
+          noSpecYet: 'Ajoutez la spécialité lors de la saisie détaillée',
+          modalAddTitle: 'Enregistrer un patient',
+          modalEditTitle: 'Modifier le cas',
+          formType: "Type d'anesthésie *",
+          formUrgency: 'Contexte',
+          optPlanned: 'Programme',
+          optUrgent: 'Urgence',
+          formAsa: 'Score ASA',
+          unspecified: 'Non précisé',
+          formSpecialty: 'Spécialité / Service',
+          formPatient: 'Nom ou initiales (optionnel)',
+          patientPlaceholder: 'Ex: M.A. ou N° dossier',
+          formAge: 'Âge (optionnel)',
+          agePlaceholder: 'ans',
+          ageSuffix: 'ans',
+          formDatetime: 'Date et heure',
+          formNotes: 'Notes (optionnel)',
+          notesPlaceholder: 'Observation clinique ou geste...',
+          cancel: 'Annuler',
+          saveCase: 'Enregistrer',
+          settingsTitle: 'Paramètres et sauvegarde',
+          settingsLang: 'Langue / اللغة',
+          settingsGoal: 'Objectif mensuel (nombre de cas)',
+          goalPlaceholder: 'Ex: 60',
+          save: 'Valider',
+          goalHint: 'Choisissez la catégorie ciblée ou mettez 0 pour masquer la barre.',
+          settingsData: 'Gestion des données',
+          exportCsv: 'Exporter en Excel (CSV)',
+          exportJson: 'Sauvegarder (JSON)',
+          importJson: 'Importer une sauvegarde (JSON)',
+          loadDemo: 'Charger des données de démo',
+          resetAll: 'Effacer toutes les données',
+          confirmDeleteTitle: 'Supprimer le cas',
+          confirmDeleteMsg: 'Voulez-vous vraiment supprimer cet enregistrement ? Cette action est irréversible.',
+          confirmDeleteBtn: 'Supprimer',
+          confirmResetTitle: 'Réinitialiser toutes les données',
+          confirmResetMsg: 'Tous les cas enregistrés seront supprimés définitivement. Pensez à exporter une sauvegarde avant.',
+          confirmResetBtn: 'Tout effacer',
+          toastAdded: (lbl, catLbl) => `Ajouté : ${lbl} (${catLbl})`,
+          toastUpdated: 'Cas mis à jour',
+          toastUndone: lbl => `Annulé : ${lbl}`,
+          toastDeleted: 'Cas supprimé',
+          toastNoExport: 'Aucun cas à exporter',
+          toastCsvOk: 'Fichier CSV exporté',
+          toastJsonOk: 'Sauvegarde JSON enregistrée',
+          toastImportOk: n => `${n} cas importés avec succès`,
+          toastImportErr: 'Impossible de lire le fichier JSON',
+          toastDemoOk: '28 cas de démo ajoutés (Programme, Urgences, Fibro, Radio)',
+          toastResetOk: 'Toutes les données ont été effacées',
+          toastGoalSaved: n => n > 0 ? `Objectif mensuel défini à ${n}` : 'Objectif masqué',
+          todayLabel: "Aujourd'hui",
+          yesterdayLabel: 'Hier',
+          days: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+          months: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'],
+          csvHeaders: ['Date', 'Heure', 'Catégorie', 'Type', 'Code', 'Contexte', 'Spécialité', 'Patient', 'Âge', 'ASA', 'Notes'],
+          demoPatientPrefix: 'Cas',
+          editLabel: 'Modifier',
+          deleteLabel: 'Supprimer',
+          types: {
+            general: 'Anesthésie générale',
+            spinal: 'Rachianesthésie',
+            regional: 'Locorégionale',
+            epidural: 'Péridurale',
+            sedation: 'Sédation IV',
+            combined: 'Combinée / Autre',
+            sedation_fibro: 'Sédation Fibro',
+            sedation_radio: 'Sédation Radio'
+          }
+        }
+      };
+
+      let state = {
+        records: [],
+        monthlyGoal: 60,
+        goalCategory: 'planned', // planned | urgent | fibro | radio | all
+        lang: 'ar',
+        activeTab: 'counter',
+        kpiScope: 'today',       // today | week | month | all
+        chartMode: '7d',         // 7d | 6m
+        statCat: 'all',          // all | planned | urgent | fibro | radio
+        orMode: 'planned',       // planned | urgent
+        modalType: 'general',
+        lastAddedId: null
+      };
+
+      let storageAvailable = true;
+      let toastTimer = null;
+      let pendingConfirmAction = null;
+
+      function tr() { return I18N[state.lang] || I18N.ar; }
+
+      function catLabel(catId) {
+        const t = tr();
+        if (catId === 'planned') return t.catPlanned;
+        if (catId === 'urgent') return t.catUrgent;
+        if (catId === 'fibro') return t.catFibro;
+        if (catId === 'radio') return t.catRadio;
+        return t.allCategories;
+      }
+
+      function typeLabel(typeId) {
+        const t = tr();
+        return t.types[typeId] || t.types.combined;
+      }
+
+      function specLabel(val) {
+        if (!val) return '';
+        const found = SPEC_MAP[val];
+        return found ? (state.lang === 'fr' ? found.fr : found.value) : val;
+      }
+
+      /* Strictly classify every record into ONE independent bucket */
+      function getRecordCategory(r) {
+        if (r.type === 'sedation_fibro') return 'fibro';
+        if (r.type === 'sedation_radio') return 'radio';
+        if (r.urgency === 'urgent') return 'urgent';
+        return 'planned';
+      }
+
+      function syncThemeIcons() {
+        const isDark = document.documentElement.classList.contains('standalone-dark');
+        document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+        document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+      }
+
+      function toggleStandaloneTheme() {
+        const root = document.documentElement;
+        if (!root.classList.contains('standalone-theme')) return;
+        const nextDark = !root.classList.contains('standalone-dark');
+        root.classList.toggle('standalone-dark', nextDark);
+        try { localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light'); } catch (e) {}
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', nextDark ? '#0f172a' : '#0d9488');
+        syncThemeIcons();
+      }
+
+      function setLanguage(lang) {
+        state.lang = lang === 'fr' ? 'fr' : 'ar';
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'fr' ? 'ltr' : 'rtl';
+        try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {}
+        applyStaticTranslations();
+        renderAll();
+      }
+
+      function loadState() {
+        try {
+          const savedLang = localStorage.getItem(LANG_KEY);
+          if (savedLang === 'fr' || savedLang === 'ar') state.lang = savedLang;
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.records)) state.records = parsed.records;
+            if (typeof parsed.monthlyGoal === 'number' && parsed.monthlyGoal >= 0) {
+              state.monthlyGoal = parsed.monthlyGoal;
+            }
+            if (['planned', 'urgent', 'fibro', 'radio', 'all'].includes(parsed.goalCategory)) {
+              state.goalCategory = parsed.goalCategory;
+            }
+          }
+        } catch (e) {
+          storageAvailable = false;
+        }
+      }
+
+      function saveState() {
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            records: state.records,
+            monthlyGoal: state.monthlyGoal,
+            goalCategory: state.goalCategory
+          }));
+        } catch (e) {
+          storageAvailable = false;
+          document.getElementById('storage-warning').classList.remove('hidden');
+        }
+      }
+
+      function startOfDay(d) {
+        const x = new Date(d);
+        x.setHours(0, 0, 0, 0);
+        return x;
+      }
+
+      function isSameDay(a, b) {
+        return a.getFullYear() === b.getFullYear()
+          && a.getMonth() === b.getMonth()
+          && a.getDate() === b.getDate();
+      }
+
+      function formatDateHeader(d) {
+        const locale = state.lang === 'fr' ? 'fr-FR' : 'ar-DZ';
+        try {
+          const s = new Intl.DateTimeFormat(locale, {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+          }).format(d);
+          return s.charAt(0).toUpperCase() + s.slice(1);
+        } catch {
+          return d.toLocaleDateString(locale);
+        }
+      }
+
+      function formatTime(ts) {
+        const d = new Date(ts);
+        try {
+          return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(d);
+        } catch {
+          return d.toTimeString().slice(0, 5);
+        }
+      }
+
+      function formatDateShort(ts) {
+        const t = tr();
+        const d = new Date(ts);
+        const now = new Date();
+        if (isSameDay(d, now)) return `${t.todayLabel} · ${formatTime(ts)}`;
+        const y = new Date(now);
+        y.setDate(now.getDate() - 1);
+        if (isSameDay(d, y)) return `${t.yesterdayLabel} · ${formatTime(ts)}`;
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${d.getFullYear()}-${mm}-${dd} · ${formatTime(ts)}`;
+      }
+
+      function toDatetimeLocalValue(ts) {
+        const d = new Date(ts);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function uid() {
+        return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* Compute separate counts per bucket across all scopes */
+      function computeBuckets() {
+        const now = new Date();
+        const todayStart = startOfDay(now).getTime();
+        const tomorrowStart = todayStart + 86400000;
+        const weekStart = todayStart - 6 * 86400000;
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+        const empty = () => ({ planned: 0, urgent: 0, fibro: 0, radio: 0 });
+        const res = { today: empty(), week: empty(), month: empty(), all: empty() };
+
+        for (const r of state.records) {
+          const cat = getRecordCategory(r);
+          const ts = new Date(r.timestamp).getTime();
+          res.all[cat]++;
+          if (ts >= monthStart) res.month[cat]++;
+          if (ts >= weekStart) res.week[cat]++;
+          if (ts >= todayStart && ts < tomorrowStart) res.today[cat]++;
+        }
+        return res;
+      }
+
+      function populateSelectOptions() {
+        const t = tr();
+
+        // Filter category
+        const fc = document.getElementById('filter-category');
+        const prevFc = fc.value || 'all';
+        fc.innerHTML = [
+          `<option value="all">${t.allCategories}</option>`,
+          `<option value="planned">${t.catPlanned}</option>`,
+          `<option value="urgent">${t.catUrgent}</option>`,
+          `<option value="fibro">${t.catFibro}</option>`,
+          `<option value="radio">${t.catRadio}</option>`
+        ].join('');
+        fc.value = prevFc;
+
+        // Filter type
+        const ft = document.getElementById('filter-type');
+        const prevFt = ft.value || 'all';
+        ft.innerHTML = `<option value="all">${t.allTypes}</option>` +
+          ANESTHESIA_TYPES.map(tp => `<option value="${tp.id}">${typeLabel(tp.id)} (${tp.short})</option>`).join('');
+        ft.value = prevFt;
+
+        // Filter period
+        const fp = document.getElementById('filter-period');
+        const prevFp = fp.value || 'all';
+        fp.innerHTML = [
+          `<option value="all">${t.allTime}</option>`,
+          `<option value="today">${t.periodToday}</option>`,
+          `<option value="week">${t.periodWeek}</option>`,
+          `<option value="month">${t.periodMonth}</option>`,
+          `<option value="year">${t.periodYear}</option>`
+        ].join('');
+        fp.value = prevFp;
+
+        // Modal urgency
+        const mu = document.getElementById('case-urgency');
+        const prevMu = mu.value || 'planned';
+        mu.innerHTML = `<option value="planned">${t.optPlanned}</option><option value="urgent">${t.optUrgent}</option>`;
+        mu.value = prevMu;
+
+        // Modal ASA
+        const ma = document.getElementById('case-asa');
+        const prevMa = ma.value || '';
+        ma.innerHTML = `<option value="">${t.unspecified}</option>` +
+          ['ASA 1', 'ASA 2', 'ASA 3', 'ASA 4', 'ASA 5'].map(a => `<option value="${a}">${a}</option>`).join('');
+        ma.value = prevMa;
+
+        // Modal specialty
+        const ms = document.getElementById('case-specialty');
+        const prevMs = ms.value || '';
+        ms.innerHTML = `<option value="">${t.unspecified}</option>` +
+          SPECIALTIES.map(s => `<option value="${s.value}">${state.lang === 'fr' ? s.fr : s.ar}</option>`).join('');
+        ms.value = prevMs;
+
+        // Goal category in settings
+        const gc = document.getElementById('select-goal-category');
+        gc.innerHTML = [
+          `<option value="planned">${t.catPlanned}</option>`,
+          `<option value="urgent">${t.catUrgent}</option>`,
+          `<option value="fibro">${t.catFibro}</option>`,
+          `<option value="radio">${t.catRadio}</option>`,
+          `<option value="all">${t.scopeAll}</option>`
+        ].join('');
+        gc.value = state.goalCategory;
+      }
+
+      function applyStaticTranslations() {
+        const t = tr();
+        document.title = t.pageTitle;
+        document.getElementById('app-title').textContent = t.appTitle;
+        document.getElementById('clinic-name-label').textContent = t.clinicName;
+        document.getElementById('today-date-label').textContent = formatDateHeader(new Date());
+        document.getElementById('btn-toggle-lang').textContent = state.lang === 'fr' ? 'AR' : 'FR';
+        document.getElementById('lbl-add-desktop').textContent = t.addDesktop;
+        document.getElementById('lbl-add-mobile').textContent = t.addMobile;
+        document.getElementById('lbl-storage-warning').textContent = t.storageWarning;
+
+        document.getElementById('tab-counter').textContent = t.tabCounter;
+        document.getElementById('lbl-tab-log').textContent = t.tabLog;
+        document.getElementById('tab-stats').textContent = t.tabStats;
+
+        document.querySelector('[data-scope="today"]').textContent = t.scopeToday;
+        document.querySelector('[data-scope="week"]').textContent = t.scopeWeek;
+        document.querySelector('[data-scope="month"]').textContent = t.scopeMonth;
+        document.querySelector('[data-scope="all"]').textContent = t.scopeAll;
+        document.getElementById('kpi-separate-note').textContent = t.separateNote;
+
+        document.getElementById('kpi-lbl-planned').textContent = t.catPlanned;
+        document.getElementById('kpi-lbl-urgent').textContent = t.catUrgent;
+        document.getElementById('kpi-lbl-fibro').textContent = t.catFibro;
+        document.getElementById('kpi-lbl-radio').textContent = t.catRadio;
+
+        document.getElementById('lbl-bloc-title').textContent = t.blocTitle;
+        document.getElementById('lbl-mode-planned').textContent = t.catPlanned;
+        document.getElementById('lbl-mode-urgent').textContent = t.catUrgent;
+        document.getElementById('lbl-undo').textContent = t.undo;
+
+        document.getElementById('lbl-horsbloc-title').textContent = t.horsBlocTitle;
+        document.getElementById('lbl-horsbloc-sub').textContent = t.horsBlocSub;
+
+        document.getElementById('btn-edit-goal').textContent = t.editGoal;
+        document.getElementById('lbl-today-cases-title').textContent = t.todayCasesTitle;
+        document.getElementById('btn-view-all-log').textContent = t.viewAllLog;
+
+        document.getElementById('filter-search').placeholder = t.searchPlaceholder;
+        document.getElementById('lbl-export-inline').textContent = t.exportInline;
+
+        document.querySelector('[data-chart-mode="7d"]').textContent = t.chart7d;
+        document.querySelector('[data-chart-mode="6m"]').textContent = t.chart6m;
+        document.querySelector('[data-stat-cat="all"]').textContent = t.statAll;
+        document.querySelector('[data-stat-cat="planned"]').textContent = t.catPlanned;
+        document.querySelector('[data-stat-cat="urgent"]').textContent = t.catUrgent;
+        document.querySelector('[data-stat-cat="fibro"]').textContent = t.catFibro;
+        document.querySelector('[data-stat-cat="radio"]').textContent = t.catRadio;
+
+        document.getElementById('lbl-cat-breakdown-title').textContent = t.catBreakdownTitle;
+        document.getElementById('lbl-spec-breakdown-title').textContent = t.specBreakdownTitle;
+        document.getElementById('lbl-type-breakdown-title').textContent = t.typeBreakdownTitle;
+
+        document.getElementById('lbl-form-type').textContent = t.formType;
+        document.getElementById('lbl-form-urgency').textContent = t.formUrgency;
+        document.getElementById('lbl-form-asa').textContent = t.formAsa;
+        document.getElementById('lbl-form-specialty').textContent = t.formSpecialty;
+        document.getElementById('lbl-form-patient').textContent = t.formPatient;
+        document.getElementById('case-patient').placeholder = t.patientPlaceholder;
+        document.getElementById('lbl-form-age').textContent = t.formAge;
+        document.getElementById('case-age').placeholder = t.agePlaceholder;
+        document.getElementById('lbl-form-datetime').textContent = t.formDatetime;
+        document.getElementById('lbl-form-notes').textContent = t.formNotes;
+        document.getElementById('case-notes').placeholder = t.notesPlaceholder;
+        document.getElementById('btn-cancel-case').textContent = t.cancel;
+        document.getElementById('btn-save-case').textContent = t.saveCase;
+
+        document.getElementById('modal-settings-title').textContent = t.settingsTitle;
+        document.getElementById('lbl-settings-lang').textContent = t.settingsLang;
+        document.getElementById('lbl-settings-goal').textContent = t.settingsGoal;
+        document.getElementById('input-monthly-goal').placeholder = t.goalPlaceholder;
+        document.getElementById('btn-save-goal').textContent = t.save;
+        document.getElementById('lbl-goal-hint').textContent = t.goalHint;
+        document.getElementById('lbl-settings-data').textContent = t.settingsData;
+        document.getElementById('lbl-export-csv').textContent = t.exportCsv;
+        document.getElementById('lbl-export-json').textContent = t.exportJson;
+        document.getElementById('lbl-import-json').textContent = t.importJson;
+        document.getElementById('lbl-load-demo').textContent = t.loadDemo;
+        document.getElementById('lbl-reset-all').textContent = t.resetAll;
+        document.getElementById('btn-confirm-cancel').textContent = t.cancel;
+        document.getElementById('toast-undo-btn').textContent = t.undo;
+
+        document.querySelectorAll('.lang-choice-btn').forEach(btn => {
+          const active = btn.dataset.setLang === state.lang;
+          btn.style.borderColor = active ? 'var(--primary)' : 'var(--border)';
+          btn.style.background = active ? 'var(--secondary)' : 'var(--card)';
+          btn.style.color = active ? 'var(--primary)' : 'var(--foreground)';
+        });
+
+        populateSelectOptions();
+      }
+
+      function showToast(message, showUndo) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = message;
+        document.getElementById('toast-undo-btn').classList.toggle('hidden', !showUndo);
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), showUndo ? 4200 : 2500);
+      }
+
+      function pulseElement(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('animate-pop');
+        void el.offsetWidth;
+        el.classList.add('animate-pop');
+      }
+
+      function quickAdd(typeId) {
+        const typeObj = TYPE_MAP[typeId] || OR_TYPES[0];
+        const isHorsBloc = typeObj.group === 'hors';
+        const urgency = isHorsBloc ? 'planned' : state.orMode;
+        const rec = {
+          id: uid(),
+          type: typeObj.id,
+          urgency,
+          specialty: typeObj.defaultSpecialty || '',
+          patient: '',
+          age: '',
+          asa: '',
+          notes: '',
+          timestamp: Date.now()
+        };
+        state.records.unshift(rec);
+        state.lastAddedId = rec.id;
+        saveState();
+        renderAll();
+        const cat = getRecordCategory(rec);
+        pulseElement(`kpi-val-${cat}`);
+        if (cat === 'fibro' || cat === 'radio') pulseElement(`hors-count-${cat}`);
+        showToast(tr().toastAdded(typeLabel(typeObj.id), catLabel(cat)), true);
+      }
+
+      function undoLast() {
+        if (!state.records.length) return;
+        let idx = state.lastAddedId ? state.records.findIndex(r => r.id === state.lastAddedId) : -1;
+        if (idx === -1) idx = 0;
+        const removed = state.records.splice(idx, 1)[0];
+        state.lastAddedId = null;
+        saveState();
+        renderAll();
+        showToast(tr().toastUndone(typeLabel(removed.type)), false);
+      }
+
+      function deleteRecord(id) {
+        const t = tr();
+        if (!state.records.some(r => r.id === id)) return;
+        openConfirm(t.confirmDeleteTitle, t.confirmDeleteMsg, t.confirmDeleteBtn, () => {
+          state.records = state.records.filter(r => r.id !== id);
+          if (state.lastAddedId === id) state.lastAddedId = null;
+          saveState();
+          renderAll();
+          showToast(t.toastDeleted, false);
+        });
+      }
+
+      function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+      function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+      function openConfirm(title, message, btnText, action) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('btn-confirm-ok').textContent = btnText;
+        pendingConfirmAction = action;
+        openModal('modal-confirm');
+      }
+
+      function openCaseModal(record) {
+        const t = tr();
+        const isEdit = !!record;
+        document.getElementById('modal-case-title').textContent = isEdit ? t.modalEditTitle : t.modalAddTitle;
+        document.getElementById('case-id').value = isEdit ? record.id : '';
+        state.modalType = isEdit ? record.type : 'general';
+        document.getElementById('case-urgency').value = isEdit ? (record.urgency || 'planned') : state.orMode;
+        document.getElementById('case-asa').value = isEdit ? (record.asa || '') : '';
+        document.getElementById('case-specialty').value = isEdit ? (record.specialty || '') : '';
+        document.getElementById('case-patient').value = isEdit ? (record.patient || '') : '';
+        document.getElementById('case-age').value = isEdit && record.age !== '' ? record.age : '';
+        document.getElementById('case-datetime').value = toDatetimeLocalValue(isEdit ? record.timestamp : Date.now());
+        document.getElementById('case-notes').value = isEdit ? (record.notes || '') : '';
+        renderModalTypeOptions();
+        openModal('modal-case');
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+        });
+        document.getElementById('panel-counter').classList.toggle('hidden', state.activeTab !== 'counter');
+        document.getElementById('panel-logbook').classList.toggle('hidden', state.activeTab !== 'logbook');
+        document.getElementById('panel-stats').classList.toggle('hidden', state.activeTab !== 'stats');
+      }
+
+      function renderKpis(buckets) {
+        const t = tr();
+        document.querySelectorAll('.scope-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.scope === state.kpiScope);
+        });
+        const curr = buckets[state.kpiScope];
+        CATEGORIES.forEach(c => {
+          document.getElementById(`kpi-val-${c.id}`).textContent = curr[c.id];
+          const subEl = document.getElementById(`kpi-sub-${c.id}`);
+          if (state.kpiScope === 'today') {
+            subEl.textContent = `${t.monthShortPrefix}: ${buckets.month[c.id]} · ${t.totalShortPrefix}: ${buckets.all[c.id]}`;
+          } else if (state.kpiScope === 'all') {
+            subEl.textContent = `${t.todayShortPrefix}: ${buckets.today[c.id]} · ${t.monthShortPrefix}: ${buckets.month[c.id]}`;
+          } else {
+            subEl.textContent = `${t.totalShortPrefix}: ${buckets.all[c.id]}`;
+          }
+        });
+        document.getElementById('log-count-badge').textContent = state.records.length;
+      }
+
+      function renderQuickGrids(buckets) {
+        const t = tr();
+        const isUrgent = state.orMode === 'urgent';
+
+        document.getElementById('btn-mode-planned').className = 'mode-btn' + (!isUrgent ? ' active-planned' : '');
+        document.getElementById('btn-mode-urgent').className = 'mode-btn' + (isUrgent ? ' active-urgent' : '');
+        document.getElementById('lbl-bloc-sub').textContent = isUrgent ? t.blocSubUrgent : t.blocSubPlanned;
+
+        const now = new Date();
+        const modeCountsToday = {};
+        for (const r of state.records) {
+          if (isSameDay(new Date(r.timestamp), now) && getRecordCategory(r) === state.orMode) {
+            modeCountsToday[r.type] = (modeCountsToday[r.type] || 0) + 1;
+          }
+        }
+
+        const orGrid = document.getElementById('quick-or-grid');
+        orGrid.classList.toggle('urgent-mode', isUrgent);
+        orGrid.innerHTML = OR_TYPES.map(tp => {
+          const cnt = modeCountsToday[tp.id] || 0;
+          const badgeColor = isUrgent ? 'var(--error)' : `var(${tp.colorVar})`;
+          return `
+            <button type="button" data-quick-type="${tp.id}" class="tap-btn quick-btn" style="--btn-color: ${badgeColor};">
+              <div class="quick-btn-info">
+                <span class="dot-swatch" style="background: var(${tp.colorVar});"></span>
+                <div class="quick-btn-text">
+                  <div class="quick-btn-label truncate">${typeLabel(tp.id)}</div>
+                  <div class="quick-btn-short truncate">${tp.short}</div>
+                </div>
+              </div>
+              <div class="quick-btn-right">
+                ${cnt > 0 ? `<span class="count-pill tabular-nums" style="color:${badgeColor};">${cnt}</span>` : ''}
+                <span class="plus-box">+</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        // Dedicated separate Fibro & Radio buttons
+        const hbGrid = document.getElementById('quick-horsbloc-grid');
+        hbGrid.innerHTML = HORS_BLOC_TYPES.map(tp => {
+          const cntToday = buckets.today[tp.category];
+          const cntMonth = buckets.month[tp.category];
+          return `
+            <button type="button" data-quick-type="${tp.id}" class="tap-btn dedicated-btn" style="--btn-color: var(${tp.colorVar});">
+              <div class="quick-btn-info">
+                <span class="dot-swatch" style="background: var(${tp.colorVar}); width:12px; height:12px;"></span>
+                <div class="quick-btn-text">
+                  <div class="quick-btn-label">${typeLabel(tp.id)}</div>
+                  <div class="quick-btn-short">${tp.short} · ${t.monthShortPrefix}: ${cntMonth}</div>
+                </div>
+              </div>
+              <div class="quick-btn-right" style="gap:8px;">
+                <span id="hors-count-${tp.category}" class="dedicated-count tabular-nums">${cntToday}</span>
+                <span class="plus-box">+</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderModalTypeOptions() {
+        const wrap = document.getElementById('modal-type-options');
+        wrap.innerHTML = ANESTHESIA_TYPES.map(tp => {
+          const selected = state.modalType === tp.id;
+          return `
+            <button type="button" data-modal-type="${tp.id}"
+              class="tap-btn modal-type-btn${selected ? ' selected' : ''}"
+              style="border-color: ${selected ? 'var(' + tp.colorVar + ')' : 'var(--border)'};">
+              <span class="dot-swatch" style="background: var(${tp.colorVar});"></span>
+              <span class="truncate">${typeLabel(tp.id)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderRecordRow(r, showDate) {
+        const t = tr();
+        const tp = TYPE_MAP[r.type] || TYPE_MAP.combined;
+        const cat = getRecordCategory(r);
+        const catObj = CAT_MAP[cat];
+        const metaParts = [];
+        if (r.specialty) metaParts.push(escapeHtml(specLabel(r.specialty)));
+        if (r.asa) metaParts.push(escapeHtml(r.asa));
+        if (r.age !== '' && r.age != null) metaParts.push(`${escapeHtml(r.age)} ${t.ageSuffix}`);
+        const patientText = r.patient ? escapeHtml(r.patient) : '';
+        const showSecondaryUrgent = (cat === 'fibro' || cat === 'radio') && r.urgency === 'urgent';
+        return `
+          <div class="record-row">
+            <div class="record-main">
+              <span class="dot-swatch" style="background: var(${catObj.colorVar});"></span>
+              <div class="record-body">
+                <div class="record-title-row">
+                  <span class="record-type">${typeLabel(r.type)}</span>
+                  <span class="record-short">${tp.short}</span>
+                  <span class="tag ${catObj.tagClass}">${catLabel(cat)}</span>
+                  ${showSecondaryUrgent ? `<span class="tag tag-urgent">${t.catUrgent}</span>` : ''}
+                  ${patientText ? `<span class="tag tag-patient">${patientText}</span>` : ''}
+                </div>
+                <div class="record-meta">
+                  <span class="tabular-nums">${showDate ? formatDateShort(r.timestamp) : formatTime(r.timestamp)}</span>
+                  ${metaParts.length ? `<span>· ${metaParts.join(' · ')}</span>` : ''}
+                </div>
+                ${r.notes ? `<div class="record-notes">${escapeHtml(r.notes)}</div>` : ''}
+              </div>
+            </div>
+            <div class="record-actions no-print">
+              <button type="button" data-edit-id="${r.id}" class="row-icon-btn" title="${t.editLabel}" aria-label="${t.editLabel}">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button type="button" data-delete-id="${r.id}" class="row-icon-btn del" title="${t.deleteLabel}" aria-label="${t.deleteLabel}">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCounterPanel(buckets) {
+        const t = tr();
+        renderKpis(buckets);
+        renderQuickGrids(buckets);
+
+        document.getElementById('btn-undo').disabled = state.records.length === 0;
+
+        // Goal progress for the chosen category (never mixes urgent/fibro/radio unless user picks 'all')
+        const gCat = state.goalCategory || 'planned';
+        const gLabel = gCat === 'all' ? t.scopeAll : catLabel(gCat);
+        const gVal = gCat === 'all'
+          ? (buckets.month.planned + buckets.month.urgent + buckets.month.fibro + buckets.month.radio)
+          : buckets.month[gCat];
+        const gColor = gCat === 'all' ? 'var(--primary)' : `var(${CAT_MAP[gCat].colorVar})`;
+
+        document.getElementById('goal-label-prefix').textContent = `${t.goalPrefix} (${gLabel})`;
+        const goalText = document.getElementById('goal-progress-text');
+        const goalWrap = document.getElementById('goal-bar-wrap');
+        const goalFill = document.getElementById('goal-bar-fill');
+        if (state.monthlyGoal > 0) {
+          goalWrap.classList.remove('hidden');
+          const pct = Math.min(100, Math.round((gVal / state.monthlyGoal) * 100));
+          goalText.textContent = `${gVal} / ${state.monthlyGoal} (${pct}%)`;
+          goalFill.style.width = pct + '%';
+          goalFill.style.background = pct >= 100 ? 'var(--success)' : gColor;
+        } else {
+          goalWrap.classList.add('hidden');
+          goalText.textContent = t.goalUnset;
+        }
+
+        const now = new Date();
+        const todayRecords = state.records
+          .filter(r => isSameDay(new Date(r.timestamp), now))
+          .sort((a, b) => b.timestamp - a.timestamp);
+        const listEl = document.getElementById('today-list');
+        if (todayRecords.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-title">${t.emptyTodayTitle}</div>
+              <div class="empty-sub">${t.emptyTodaySub}</div>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = todayRecords.map(r => renderRecordRow(r, false)).join('');
+        }
+      }
+
+      function getFilteredRecords() {
+        const q = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+        const fCat = document.getElementById('filter-category').value;
+        const fType = document.getElementById('filter-type').value;
+        const fPeriod = document.getElementById('filter-period').value;
+
+        const now = new Date();
+        const todayStart = startOfDay(now).getTime();
+
+        return state.records
+          .filter(r => {
+            if (fCat !== 'all' && getRecordCategory(r) !== fCat) return false;
+            if (fType !== 'all' && r.type !== fType) return false;
+            const ts = new Date(r.timestamp).getTime();
+            if (fPeriod === 'today' && !(ts >= todayStart && ts < todayStart + 86400000)) return false;
+            if (fPeriod === 'week' && ts < todayStart - 6 * 86400000) return false;
+            if (fPeriod === 'month' && ts < new Date(now.getFullYear(), now.getMonth(), 1).getTime()) return false;
+            if (fPeriod === 'year' && ts < new Date(now.getFullYear(), 0, 1).getTime()) return false;
+            if (q) {
+              const hay = [
+                r.patient, r.specialty, specLabel(r.specialty), r.notes, r.asa,
+                typeLabel(r.type), catLabel(getRecordCategory(r))
+              ].join(' ').toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => b.timestamp - a.timestamp);
+      }
+
+      function renderLogbook() {
+        const t = tr();
+        const list = getFilteredRecords();
+        document.getElementById('log-summary-text').textContent = t.logSummary(list.length, state.records.length);
+        const wrap = document.getElementById('log-list');
+        if (list.length === 0) {
+          wrap.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-title">${state.records.length === 0 ? t.emptyLogTitle : t.emptyFilterTitle}</div>
+              <div class="empty-sub">${state.records.length === 0 ? t.emptyLogSub : t.emptyFilterSub}</div>
+            </div>
+          `;
+        } else {
+          wrap.innerHTML = list.map(r => renderRecordRow(r, true)).join('');
+        }
+      }
+
+      function renderStats(buckets) {
+        const t = tr();
+        document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.chartMode === state.chartMode);
+        });
+        document.querySelectorAll('.stat-cat-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.statCat === state.statCat);
+        });
+
+        const now = new Date();
+        const timeBuckets = [];
+
+        if (state.chartMode === '7d') {
+          document.getElementById('bar-chart-title').textContent =
+            state.statCat === 'all' ? t.chartTitle7d : `${t.chartTitle7d} — ${catLabel(state.statCat)}`;
+          for (let i = 6; i >= 0; i--) {
+            const d = startOfDay(new Date(now.getTime() - i * 86400000));
+            const counts = { planned: 0, urgent: 0, fibro: 0, radio: 0 };
+            for (const r of state.records) {
+              if (isSameDay(new Date(r.timestamp), d)) counts[getRecordCategory(r)]++;
+            }
+            timeBuckets.push({
+              label: i === 0 ? t.todayLabel : t.days[d.getDay()],
+              sub: `${d.getDate()}/${d.getMonth() + 1}`,
+              counts
+            });
+          }
+        } else {
+          document.getElementById('bar-chart-title').textContent =
+            state.statCat === 'all' ? t.chartTitle6m : `${t.chartTitle6m} — ${catLabel(state.statCat)}`;
+          for (let i = 5; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const counts = { planned: 0, urgent: 0, fibro: 0, radio: 0 };
+            for (const r of state.records) {
+              const rd = new Date(r.timestamp);
+              if (rd.getFullYear() === d.getFullYear() && rd.getMonth() === d.getMonth()) {
+                counts[getRecordCategory(r)]++;
+              }
+            }
+            timeBuckets.push({
+              label: t.months[d.getMonth()],
+              sub: String(d.getFullYear()),
+              counts
+            });
+          }
+        }
+
+        const catTotalsInRange = { planned: 0, urgent: 0, fibro: 0, radio: 0 };
+        timeBuckets.forEach(tb => CATEGORIES.forEach(c => { catTotalsInRange[c.id] += tb.counts[c.id]; }));
+        const rangeSum = state.statCat === 'all'
+          ? (catTotalsInRange.planned + catTotalsInRange.urgent + catTotalsInRange.fibro + catTotalsInRange.radio)
+          : catTotalsInRange[state.statCat];
+
+        document.getElementById('bar-chart-total').textContent = t.casesCount(rangeSum);
+
+        // Legend with exact separate counts
+        const legendCats = state.statCat === 'all' ? CATEGORIES : [CAT_MAP[state.statCat]];
+        document.getElementById('bar-chart-legend').innerHTML = legendCats.map(c => `
+          <span class="legend-item">
+            <span class="dot-swatch" style="background:var(${c.colorVar});"></span>
+            <span>${catLabel(c.id)}: <strong class="tabular-nums">${catTotalsInRange[c.id]}</strong></span>
+          </span>
+        `).join('');
+
+        // Stacked (all) or Single-category SVG Bar Chart
+        const getVal = tb => state.statCat === 'all'
+          ? (tb.counts.planned + tb.counts.urgent + tb.counts.fibro + tb.counts.radio)
+          : tb.counts[state.statCat];
+        const maxVal = Math.max(1, ...timeBuckets.map(getVal));
+        const chartW = 600, chartH = 224, padTop = 28, padBottom = 48;
+        const plotH = chartH - padTop - padBottom;
+        const slotW = chartW / timeBuckets.length;
+        const barW = Math.min(48, slotW * 0.56);
+
+        const barsSvg = timeBuckets.map((tb, i) => {
+          const x = i * slotW + (slotW - barW) / 2;
+          const cx = i * slotW + slotW / 2;
+          const totalBar = getVal(tb);
+          let rects = '';
+          let curY = padTop + plotH;
+
+          if (totalBar === 0) {
+            rects = `<rect x="${x.toFixed(1)}" y="${(curY - 2).toFixed(1)}" width="${barW.toFixed(1)}" height="2" rx="1" style="fill:var(--border);" />`;
+          } else {
+            const totalH = Math.max(8, (totalBar / maxVal) * plotH);
+            const catsToDraw = state.statCat === 'all' ? CATEGORIES : [CAT_MAP[state.statCat]];
+            catsToDraw.forEach(c => {
+              const v = tb.counts[c.id];
+              if (v <= 0) return;
+              const segH = (v / totalBar) * totalH;
+              curY -= segH;
+              rects += `<rect x="${x.toFixed(1)}" y="${curY.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, segH).toFixed(1)}" rx="3" style="fill:var(${c.colorVar});"><title>${catLabel(c.id)}: ${v}</title></rect>`;
+            });
+          }
+
+          return `
+            <g>
+              ${rects}
+              ${totalBar > 0 ? `<text x="${cx.toFixed(1)}" y="${(curY - 7).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--foreground);">${totalBar}</text>` : ''}
+              <text x="${cx.toFixed(1)}" y="${(chartH - 25).toFixed(1)}" text-anchor="middle" font-size="12" style="fill:var(--foreground);">${tb.label}</text>
+              <text x="${cx.toFixed(1)}" y="${(chartH - 7).toFixed(1)}" text-anchor="middle" font-size="12" style="fill:var(--muted-foreground);">${tb.sub}</text>
+            </g>
+          `;
+        }).join('');
+
+        document.getElementById('bar-chart-container').innerHTML = `
+          <svg viewBox="0 0 ${chartW} ${chartH}" style="width:100%;height:auto;display:block;" role="img">
+            <line x1="0" y1="${padTop + plotH}" x2="${chartW}" y2="${padTop + plotH}" style="stroke:var(--border);" stroke-width="1" />
+            ${barsSvg}
+          </svg>
+        `;
+
+        // Filter records for the breakdowns when a specific category is selected
+        const filteredForStats = state.statCat === 'all'
+          ? state.records
+          : state.records.filter(r => getRecordCategory(r) === state.statCat);
+
+        // 4 Independent Categories breakdown (always all-time counts)
+        const totalAll = state.records.length;
+        const catEl = document.getElementById('category-breakdown');
+        if (totalAll === 0) {
+          catEl.innerHTML = `<div class="empty-sub">${t.noDataYet}</div>`;
+        } else {
+          catEl.innerHTML = CATEGORIES.map(c => {
+            const cnt = buckets.all[c.id];
+            const pct = Math.round((cnt / totalAll) * 100);
+            return `
+              <div class="breakdown-item">
+                <div class="breakdown-row">
+                  <span class="breakdown-name">
+                    <span class="dot-swatch" style="background:var(${c.colorVar});"></span>
+                    <span>${catLabel(c.id)}</span>
+                  </span>
+                  <span class="breakdown-val tabular-nums"><strong>${cnt}</strong> (${pct}%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${pct}%; background:var(${c.colorVar});"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Specialties breakdown
+        const specCounts = {};
+        for (const r of filteredForStats) {
+          if (r.specialty) specCounts[r.specialty] = (specCounts[r.specialty] || 0) + 1;
+        }
+        const sortedSpecs = Object.entries(specCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+        const specEl = document.getElementById('specialty-breakdown');
+        if (sortedSpecs.length === 0) {
+          specEl.innerHTML = `<div class="empty-sub">${t.noSpecYet}</div>`;
+        } else {
+          const maxSpec = sortedSpecs[0][1];
+          specEl.innerHTML = sortedSpecs.map(([val, cnt]) => {
+            const pct = Math.round((cnt / maxSpec) * 100);
+            return `
+              <div class="spec-row">
+                <span class="truncate" style="font-weight:600;">${escapeHtml(specLabel(val))}</span>
+                <div class="spec-meter">
+                  <div class="progress-track thin" style="flex:1;">
+                    <div class="progress-fill" style="width:${pct}%; background:var(--primary);"></div>
+                  </div>
+                  <span class="spec-count tabular-nums">${cnt}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Anesthesia Type breakdown (showing separate planned/urgent numbers for OR types)
+        const totalFiltered = filteredForStats.length;
+        const typeEl = document.getElementById('type-breakdown');
+        if (totalFiltered === 0) {
+          typeEl.innerHTML = `<div class="empty-sub" style="text-align:center;padding:18px 0;">${t.noDataYet}</div>`;
+        } else {
+          const typeMapStats = {};
+          for (const r of filteredForStats) {
+            if (!typeMapStats[r.type]) typeMapStats[r.type] = { total: 0, planned: 0, urgent: 0 };
+            typeMapStats[r.type].total++;
+            const cat = getRecordCategory(r);
+            if (cat === 'planned') typeMapStats[r.type].planned++;
+            if (cat === 'urgent') typeMapStats[r.type].urgent++;
+          }
+          typeEl.innerHTML = ANESTHESIA_TYPES.map(tp => {
+            const st = typeMapStats[tp.id] || { total: 0, planned: 0, urgent: 0 };
+            const pct = Math.round((st.total / totalFiltered) * 100);
+            const showSplit = tp.group === 'or' && state.statCat === 'all' && st.total > 0;
+            const splitText = showSplit
+              ? ` · <span style="color:var(--primary);">${t.catPlanned}: ${st.planned}</span> / <span style="color:var(--error);">${t.catUrgent}: ${st.urgent}</span>`
+              : '';
+            return `
+              <div class="breakdown-item">
+                <div class="breakdown-row">
+                  <span class="breakdown-name">
+                    <span class="dot-swatch" style="background:var(${tp.colorVar});"></span>
+                    <span class="truncate">${typeLabel(tp.id)} <span class="breakdown-short">${tp.short}</span></span>
+                  </span>
+                  <span class="breakdown-val tabular-nums"><strong>${st.total}</strong> (${pct}%)</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${pct}%; background:var(${tp.colorVar});"></div>
+                </div>
+                ${splitText ? `<div class="helper-text tabular-nums">${splitText.slice(3)}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        const buckets = computeBuckets();
+        renderTabs();
+        renderCounterPanel(buckets);
+        renderLogbook();
+        renderStats(buckets);
+      }
+
+      function exportCSV() {
+        const t = tr();
+        if (state.records.length === 0) {
+          showToast(t.toastNoExport, false);
+          return;
+        }
+        const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = state.records
+          .slice()
+          .sort((a, b) => b.timestamp - a.timestamp)
+          .map(r => {
+            const d = new Date(r.timestamp);
+            const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const tp = TYPE_MAP[r.type] || TYPE_MAP.combined;
+            const cat = getRecordCategory(r);
+            return [
+              dateStr, formatTime(r.timestamp), catLabel(cat), typeLabel(r.type), tp.short,
+              r.urgency === 'urgent' ? t.catUrgent : t.catPlanned,
+              specLabel(r.specialty) || '', r.patient || '', r.age || '', r.asa || '', r.notes || ''
+            ].map(csvCell).join(',');
+          });
+        const csv = '\uFEFF' + [t.csvHeaders.map(csvCell).join(','), ...rows].join('\n');
+        downloadFile(csv, `anesthesia_log_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+        showToast(t.toastCsvOk, false);
+      }
+
+      function exportJSON() {
+        const payload = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          monthlyGoal: state.monthlyGoal,
+          goalCategory: state.goalCategory,
+          records: state.records
+        }, null, 2);
+        downloadFile(payload, `anesthesia_backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+        showToast(tr().toastJsonOk, false);
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function loadDemoData() {
+        const t = tr();
+        const now = Date.now();
+        const specs = ['جراحة عامة', 'عظام ومفاصل', 'نساء وتوليد', 'مسالك بولية', 'جراحة أطفال'];
+        const asas = ['ASA 1', 'ASA 2', 'ASA 2', 'ASA 3', 'ASA 1'];
+        const planTypes = ['general', 'spinal', 'regional', 'epidural', 'sedation'];
+        const demo = [];
+        for (let i = 0; i < 28; i++) {
+          const daysAgo = Math.floor(i / 4);
+          const d = new Date(now - daysAgo * 86400000);
+          d.setHours(8 + (i * 2) % 11, (i * 17) % 60, 0, 0);
+          let typeId, urgency = 'planned', specialty;
+          if (i % 7 === 0) {
+            typeId = 'sedation_fibro';
+            specialty = 'تنظير / فيبرو';
+          } else if (i % 7 === 3) {
+            typeId = 'sedation_radio';
+            specialty = 'مصلحة الأشعة';
+          } else if (i % 4 === 1) {
+            typeId = planTypes[i % 2];
+            urgency = 'urgent';
+            specialty = specs[i % specs.length];
+          } else {
+            typeId = planTypes[i % planTypes.length];
+            urgency = 'planned';
+            specialty = specs[i % specs.length];
+          }
+          demo.push({
+            id: uid() + '_' + i,
+            type: typeId,
+            urgency,
+            specialty,
+            patient: `${t.demoPatientPrefix} #${i + 1}`,
+            age: 18 + (i * 7) % 55,
+            asa: asas[i % asas.length],
+            notes: '',
+            timestamp: d.getTime()
+          });
+        }
+        state.records = [...demo, ...state.records];
+        saveState();
+        closeModal('modal-settings');
+        renderAll();
+        showToast(t.toastDemoOk, false);
+      }
+
+      function bindEvents() {
+        document.getElementById('btn-toggle-theme').addEventListener('click', toggleStandaloneTheme);
+        document.getElementById('btn-toggle-lang').addEventListener('click', () => {
+          setLanguage(state.lang === 'fr' ? 'ar' : 'fr');
+        });
+        document.querySelectorAll('[data-set-lang]').forEach(btn => {
+          btn.addEventListener('click', () => setLanguage(btn.dataset.setLang));
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            renderTabs();
+            if (state.activeTab === 'stats') renderStats(computeBuckets());
+          });
+        });
+
+        document.querySelectorAll('.scope-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.kpiScope = btn.dataset.scope;
+            renderKpis(computeBuckets());
+          });
+        });
+
+        document.querySelectorAll('[data-jump-category]').forEach(card => {
+          card.addEventListener('click', () => {
+            state.activeTab = 'logbook';
+            document.getElementById('filter-category').value = card.dataset.jumpCategory;
+            document.getElementById('filter-period').value = state.kpiScope === 'all' ? 'all' : state.kpiScope;
+            renderTabs();
+            renderLogbook();
+          });
+        });
+
+        document.getElementById('btn-view-all-log').addEventListener('click', () => {
+          state.activeTab = 'logbook';
+          document.getElementById('filter-category').value = 'all';
+          document.getElementById('filter-period').value = 'all';
+          renderTabs();
+          renderLogbook();
+        });
+
+        document.getElementById('btn-mode-planned').addEventListener('click', () => {
+          state.orMode = 'planned';
+          renderQuickGrids(computeBuckets());
+        });
+        document.getElementById('btn-mode-urgent').addEventListener('click', () => {
+          state.orMode = 'urgent';
+          renderQuickGrids(computeBuckets());
+        });
+
+        document.getElementById('quick-or-grid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-quick-type]');
+          if (btn) quickAdd(btn.dataset.quickType);
+        });
+        document.getElementById('quick-horsbloc-grid').addEventListener('click', e => {
+          const btn = e.target.closest('[data-quick-type]');
+          if (btn) quickAdd(btn.dataset.quickType);
+        });
+
+        document.getElementById('btn-undo').addEventListener('click', undoLast);
+        document.getElementById('toast-undo-btn').addEventListener('click', () => {
+          undoLast();
+          document.getElementById('toast').classList.add('hidden');
+        });
+
+        ['today-list', 'log-list'].forEach(id => {
+          document.getElementById(id).addEventListener('click', e => {
+            const editBtn = e.target.closest('[data-edit-id]');
+            if (editBtn) {
+              const rec = state.records.find(r => r.id === editBtn.dataset.editId);
+              if (rec) openCaseModal(rec);
+              return;
+            }
+            const delBtn = e.target.closest('[data-delete-id]');
+            if (delBtn) deleteRecord(delBtn.dataset.deleteId);
+          });
+        });
+
+        document.getElementById('btn-open-add-header').addEventListener('click', () => openCaseModal(null));
+        document.getElementById('btn-open-settings').addEventListener('click', () => {
+          document.getElementById('input-monthly-goal').value = state.monthlyGoal;
+          document.getElementById('select-goal-category').value = state.goalCategory;
+          openModal('modal-settings');
+        });
+        document.getElementById('btn-edit-goal').addEventListener('click', () => {
+          document.getElementById('input-monthly-goal').value = state.monthlyGoal;
+          document.getElementById('select-goal-category').value = state.goalCategory;
+          openModal('modal-settings');
+          setTimeout(() => document.getElementById('input-monthly-goal').focus(), 120);
+        });
+
+        document.getElementById('modal-type-options').addEventListener('click', e => {
+          const btn = e.target.closest('[data-modal-type]');
+          if (!btn) return;
+          const prevType = TYPE_MAP[state.modalType];
+          state.modalType = btn.dataset.modalType;
+          const nextType = TYPE_MAP[state.modalType];
+          const specEl = document.getElementById('case-specialty');
+          const wasAuto = prevType && prevType.defaultSpecialty && specEl.value === prevType.defaultSpecialty;
+          if (nextType && nextType.defaultSpecialty && (!specEl.value || wasAuto)) {
+            specEl.value = nextType.defaultSpecialty;
+          } else if (wasAuto && (!nextType || !nextType.defaultSpecialty)) {
+            specEl.value = '';
+          }
+          renderModalTypeOptions();
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(el => {
+          el.addEventListener('click', () => closeModal(el.dataset.closeModal));
+        });
+
+        document.getElementById('form-case').addEventListener('submit', e => {
+          e.preventDefault();
+          const t = tr();
+          const editId = document.getElementById('case-id').value;
+          const dtVal = document.getElementById('case-datetime').value;
+          const ts = dtVal ? new Date(dtVal).getTime() : Date.now();
+          const ageRaw = document.getElementById('case-age').value;
+          const payload = {
+            type: state.modalType,
+            urgency: document.getElementById('case-urgency').value,
+            asa: document.getElementById('case-asa').value,
+            specialty: document.getElementById('case-specialty').value,
+            patient: document.getElementById('case-patient').value.trim(),
+            age: ageRaw === '' ? '' : Number(ageRaw),
+            notes: document.getElementById('case-notes').value.trim(),
+            timestamp: Number.isNaN(ts) ? Date.now() : ts
+          };
+
+          if (editId) {
+            const idx = state.records.findIndex(r => r.id === editId);
+            if (idx !== -1) state.records[idx] = { ...state.records[idx], ...payload };
+            showToast(t.toastUpdated, false);
+          } else {
+            const rec = { id: uid(), ...payload };
+            state.records.unshift(rec);
+            state.lastAddedId = rec.id;
+            const cat = getRecordCategory(rec);
+            pulseElement(`kpi-val-${cat}`);
+            showToast(t.toastAdded(typeLabel(rec.type), catLabel(cat)), true);
+          }
+          saveState();
+          closeModal('modal-case');
+          renderAll();
+        });
+
+        ['filter-search', 'filter-category', 'filter-type', 'filter-period'].forEach(id => {
+          document.getElementById(id).addEventListener('input', renderLogbook);
+          document.getElementById(id).addEventListener('change', renderLogbook);
+        });
+
+        document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.chartMode = btn.dataset.chartMode;
+            renderStats(computeBuckets());
+          });
+        });
+
+        document.querySelectorAll('.stat-cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.statCat = btn.dataset.statCat;
+            renderStats(computeBuckets());
+          });
+        });
+
+        document.getElementById('btn-save-goal').addEventListener('click', () => {
+          const val = parseInt(document.getElementById('input-monthly-goal').value, 10);
+          state.monthlyGoal = Number.isNaN(val) || val < 0 ? 0 : val;
+          state.goalCategory = document.getElementById('select-goal-category').value || 'planned';
+          saveState();
+          renderCounterPanel(computeBuckets());
+          closeModal('modal-settings');
+          showToast(tr().toastGoalSaved(state.monthlyGoal), false);
+        });
+
+        document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+        document.getElementById('btn-export-csv-inline').addEventListener('click', exportCSV);
+        document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+        document.getElementById('btn-load-demo').addEventListener('click', loadDemoData);
+
+        document.getElementById('input-import-json').addEventListener('change', e => {
+          const t = tr();
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              const imported = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
+              if (!imported) throw new Error('invalid');
+              const existingIds = new Set(state.records.map(r => r.id));
+              let added = 0;
+              for (const r of imported) {
+                if (r && r.type && r.timestamp) {
+                  const id = r.id && !existingIds.has(r.id) ? r.id : uid();
+                  state.records.push({
+                    id,
+                    type: TYPE_MAP[r.type] ? r.type : 'combined',
+                    urgency: r.urgency === 'urgent' ? 'urgent' : 'planned',
+                    specialty: r.specialty || '',
+                    patient: r.patient || '',
+                    age: r.age ?? '',
+                    asa: r.asa || '',
+                    notes: r.notes || '',
+                    timestamp: Number(r.timestamp) || Date.now()
+                  });
+                  added++;
+                }
+              }
+              if (typeof parsed.monthlyGoal === 'number' && parsed.monthlyGoal >= 0) {
+                state.monthlyGoal = parsed.monthlyGoal;
+              }
+              if (['planned', 'urgent', 'fibro', 'radio', 'all'].includes(parsed.goalCategory)) {
+                state.goalCategory = parsed.goalCategory;
+              }
+              saveState();
+              closeModal('modal-settings');
+              renderAll();
+              showToast(t.toastImportOk(added), false);
+            } catch {
+              showToast(t.toastImportErr, false);
+            } finally {
+              e.target.value = '';
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('btn-request-reset').addEventListener('click', () => {
+          const t = tr();
+          closeModal('modal-settings');
+          openConfirm(t.confirmResetTitle, t.confirmResetMsg, t.confirmResetBtn, () => {
+            state.records = [];
+            state.lastAddedId = null;
+            saveState();
+            renderAll();
+            showToast(t.toastResetOk, false);
+          });
+        });
+
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          const fn = pendingConfirmAction;
+          pendingConfirmAction = null;
+          closeModal('modal-confirm');
+          if (typeof fn === 'function') fn();
+        });
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            ['modal-confirm', 'modal-case', 'modal-settings'].forEach(closeModal);
+          }
+        });
+      }
+
+      function init() {
+        const logoEl = document.getElementById('clinic-logo-img');
+        const favEl = document.getElementById('app-favicon');
+        if (logoEl && favEl && !favEl.getAttribute('href')) favEl.href = logoEl.src;
+        if (window.__syncStandaloneTheme) window.__syncStandaloneTheme();
+        syncThemeIcons();
+        loadState();
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = state.lang === 'fr' ? 'ltr' : 'rtl';
+        if (!storageAvailable) {
+          document.getElementById('storage-warning').classList.remove('hidden');
+        }
+        applyStaticTranslations();
+        bindEvents();
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+  <script>
+    (function () {
+      var deferredPrompt = null;
+      var btn = document.getElementById('btn-install-pwa');
+      var lbl = document.getElementById('lbl-install-pwa');
+      function updateLabel() {
+        if (!lbl) return;
+        lbl.textContent = document.documentElement.lang === 'fr'
+          ? "Installer l'application sur le téléphone"
+          : 'تثبيت التطبيق على الهاتف';
+      }
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (btn) {
+          updateLabel();
+          btn.classList.remove('hidden');
+        }
+      });
+      if (btn) {
+        btn.addEventListener('click', function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(function () {
+            deferredPrompt = null;
+            btn.classList.add('hidden');
+          });
+        });
+      }
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        if (btn) btn.classList.add('hidden');
+      });
+      var langBtn = document.getElementById('btn-toggle-lang');
+      if (langBtn) langBtn.addEventListener('click', function () { setTimeout(updateLabel, 20); });
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+        b.addEventListener('click', function () { setTimeout(updateLabel, 20); });
+      });
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
