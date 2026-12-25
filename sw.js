@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oasis-anesthesia-v1';
+const CACHE_NAME = 'oasis-anesthesia-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -29,14 +29,19 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const url = event.request.url;
+  const isGoogleFont = url.startsWith('https://fonts.googleapis.com/') || url.startsWith('https://fonts.gstatic.com/');
+
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
       return fetch(event.request)
         .then(response => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+          if (response && (response.status === 200 || (isGoogleFont && response.type === 'opaque'))) {
+            if (response.type === 'basic' || isGoogleFont) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+            }
           }
           return response;
         })
