@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-palette="oasis" data-font="cairo" data-shape="soft">
+<html lang="ar" dir="rtl" data-palette="oasis" data-font="cairo" data-shape="soft" data-pattern="orbs">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,7 +17,7 @@
   <!-- Google Fonts (creative Arabic & French pairings, gracefully cached offline via sw.js with crisp system fallbacks) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@500;600;700;800&family=Lora:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@500;600;700;800&family=Lora:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Tajawal:wght@400;500;700;800&family=Fredoka:wght@500;600;700&family=Marhey:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
     /* تفعيل الثيم واللغة والخط والشكل قبل الرسم لمنع أي وميض */
@@ -27,25 +27,33 @@
       var PALETTE_KEY = 'anesthesia_palette_v1';
       var FONT_KEY = 'anesthesia_font_v1';
       var SHAPE_KEY = 'anesthesia_shape_v1';
+      var PATTERN_KEY = 'anesthesia_pattern_v1';
 
       var root = document.documentElement;
       try {
         var lang = localStorage.getItem(LANG_KEY);
         if (lang === 'fr') { root.lang = 'fr'; root.dir = 'ltr'; }
         var pal = localStorage.getItem(PALETTE_KEY);
-        if (['oasis','ocean','indigo','amber','slate'].indexOf(pal) !== -1) root.dataset.palette = pal;
+        if (['oasis','ocean','indigo','amber','slate','aurora','sunset','forest','plum','graphite'].indexOf(pal) !== -1) root.dataset.palette = pal;
         var fnt = localStorage.getItem(FONT_KEY);
-        if (['cairo','changa','tajawal','amiri'].indexOf(fnt) !== -1) root.dataset.font = fnt;
+        if (['cairo','changa','tajawal','amiri','readex','marhey'].indexOf(fnt) !== -1) root.dataset.font = fnt;
         var shp = localStorage.getItem(SHAPE_KEY);
-        if (['soft','pill','sharp'].indexOf(shp) !== -1) root.dataset.shape = shp;
+        if (['soft','pill','sharp','glass','brutal','notch'].indexOf(shp) !== -1) root.dataset.shape = shp;
+        var pat = localStorage.getItem(PATTERN_KEY);
+        if (['orbs','dots','grid','waves','clean'].indexOf(pat) !== -1) root.dataset.pattern = pat;
       } catch (e) {}
 
       var META_COLORS = {
-        oasis:  { light: '#0b8f64', dark: '#091311' },
-        ocean:  { light: '#0284c7', dark: '#08111f' },
-        indigo: { light: '#4f46e5', dark: '#0e0f20' },
-        amber:  { light: '#b45309', dark: '#12100b' },
-        slate:  { light: '#0891b2', dark: '#0b1220' }
+        oasis:    { light: '#0b8f64', dark: '#081210' },
+        ocean:    { light: '#0284c7', dark: '#07111f' },
+        indigo:   { light: '#4f46e5', dark: '#0c0d1f' },
+        amber:    { light: '#b45309', dark: '#120f0a' },
+        slate:    { light: '#0891b2', dark: '#0a111c' },
+        aurora:   { light: '#0d9488', dark: '#07111b' },
+        sunset:   { light: '#ea580c', dark: '#160d10' },
+        forest:   { light: '#15803d', dark: '#08120c' },
+        plum:     { light: '#7e22ce', dark: '#140b1c' },
+        graphite: { light: '#334155', dark: '#0d1015' }
       };
 
       function syncTheme() {
@@ -272,6 +280,178 @@
       --bg-orb-3: rgba(129, 140, 248, 0.07);
     }
 
+    /* 6. Aurora (الشفق القطبي — Teal to Indigo) */
+    html.app-themed[data-palette="aurora"] {
+      --background: #eef6f9;
+      --card: #ffffff;
+      --border: #cfe1ea;
+      --secondary: #e2eff5;
+      --primary: #0d9488;
+      --primary-2: #6366f1;
+      --primary-foreground: #ffffff;
+      --primary-soft: #d5f5f1;
+      --theme-glow: rgba(99, 102, 241, 0.20);
+      --bg-orb-1: rgba(13, 148, 136, 0.18);
+      --bg-orb-2: rgba(99, 102, 241, 0.16);
+      --bg-orb-3: rgba(56, 189, 248, 0.12);
+    }
+    html.app-themed.is-dark[data-palette="aurora"] {
+      --background: #07111b;
+      --card: #0e1d2e;
+      --border: #1e3450;
+      --secondary: #152840;
+      --foreground: #eef8ff;
+      --muted-foreground: #96b4cc;
+      --secondary-foreground: #dceffa;
+      --primary: #2dd4bf;
+      --primary-2: #818cf8;
+      --primary-foreground: #05232b;
+      --primary-soft: rgba(45, 212, 191, 0.18);
+      --theme-glow: rgba(99, 102, 241, 0.28);
+      --bg-orb-1: rgba(45, 212, 191, 0.18);
+      --bg-orb-2: rgba(129, 140, 248, 0.18);
+      --bg-orb-3: rgba(56, 189, 248, 0.11);
+    }
+
+    /* 7. Sunset (غروب الصحراء — Warm Apricot to Berry) */
+    html.app-themed[data-palette="sunset"] {
+      --background: #fcf4ef;
+      --card: #ffffff;
+      --border: #ebd7cd;
+      --secondary: #f7e9e1;
+      --primary: #ea580c;
+      --primary-2: #db2777;
+      --primary-foreground: #ffffff;
+      --primary-soft: #ffedd5;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --theme-glow: rgba(234, 88, 12, 0.18);
+      --bg-orb-1: rgba(234, 88, 12, 0.16);
+      --bg-orb-2: rgba(219, 39, 119, 0.12);
+      --bg-orb-3: rgba(245, 158, 11, 0.12);
+    }
+    html.app-themed.is-dark[data-palette="sunset"] {
+      --background: #160d10;
+      --card: #24161b;
+      --border: #422731;
+      --secondary: #2e1d23;
+      --foreground: #fff5f0;
+      --muted-foreground: #cda8a0;
+      --secondary-foreground: #ffe6dc;
+      --primary: #fb923c;
+      --primary-2: #f472b6;
+      --primary-foreground: #2e0f04;
+      --primary-soft: rgba(251, 146, 60, 0.20);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.18);
+      --theme-glow: rgba(244, 114, 182, 0.24);
+      --bg-orb-1: rgba(251, 146, 60, 0.15);
+      --bg-orb-2: rgba(244, 114, 182, 0.13);
+      --bg-orb-3: rgba(251, 191, 36, 0.08);
+    }
+
+    /* 8. Forest (الغابة الزمردية — Deep Botanical Green) */
+    html.app-themed[data-palette="forest"] {
+      --background: #eff5f0;
+      --card: #ffffff;
+      --border: #d2e0d5;
+      --secondary: #e2eee4;
+      --primary: #15803d;
+      --primary-2: #047857;
+      --primary-foreground: #ffffff;
+      --primary-soft: #dcfce7;
+      --theme-glow: rgba(21, 128, 61, 0.18);
+      --bg-orb-1: rgba(21, 128, 61, 0.15);
+      --bg-orb-2: rgba(16, 185, 129, 0.11);
+      --bg-orb-3: rgba(202, 138, 4, 0.07);
+    }
+    html.app-themed.is-dark[data-palette="forest"] {
+      --background: #08120c;
+      --card: #102117;
+      --border: #1e3b2a;
+      --secondary: #152b1e;
+      --foreground: #f0fdf4;
+      --muted-foreground: #96bda4;
+      --secondary-foreground: #dcfce7;
+      --primary: #4ade80;
+      --primary-2: #10b981;
+      --primary-foreground: #052e16;
+      --primary-soft: rgba(74, 222, 128, 0.18);
+      --theme-glow: rgba(74, 222, 128, 0.20);
+      --bg-orb-1: rgba(74, 222, 128, 0.13);
+      --bg-orb-2: rgba(16, 185, 129, 0.11);
+      --bg-orb-3: rgba(251, 191, 36, 0.05);
+    }
+
+    /* 9. Plum (البرقوق المخملي — Luxurious Royal Plum) */
+    html.app-themed[data-palette="plum"] {
+      --background: #f7f2fa;
+      --card: #ffffff;
+      --border: #e3d5ed;
+      --secondary: #efe5f6;
+      --primary: #7e22ce;
+      --primary-2: #be185d;
+      --primary-foreground: #ffffff;
+      --primary-soft: #f3e8ff;
+      --theme-glow: rgba(126, 34, 206, 0.18);
+      --bg-orb-1: rgba(126, 34, 206, 0.15);
+      --bg-orb-2: rgba(190, 24, 93, 0.11);
+      --bg-orb-3: rgba(2, 132, 199, 0.07);
+    }
+    html.app-themed.is-dark[data-palette="plum"] {
+      --background: #140b1c;
+      --card: #21142d;
+      --border: #3a244d;
+      --secondary: #2b1a3a;
+      --foreground: #faf5ff;
+      --muted-foreground: #b89fd0;
+      --secondary-foreground: #f3e8ff;
+      --primary: #c084fc;
+      --primary-2: #f472b6;
+      --primary-foreground: #2e1065;
+      --primary-soft: rgba(192, 132, 252, 0.20);
+      --theme-glow: rgba(192, 132, 252, 0.24);
+      --bg-orb-1: rgba(192, 132, 252, 0.15);
+      --bg-orb-2: rgba(244, 114, 182, 0.12);
+      --bg-orb-3: rgba(56, 189, 248, 0.06);
+    }
+
+    /* 10. Graphite (الأوبسيديان الفاخر — Minimalist Titanium) */
+    html.app-themed[data-palette="graphite"] {
+      --background: #f4f4f5;
+      --card: #ffffff;
+      --border: #d4d4d8;
+      --secondary: #e4e4e7;
+      --foreground: #18181b;
+      --muted-foreground: #52525b;
+      --secondary-foreground: #18181b;
+      --primary: #27272a;
+      --primary-2: #0f766e;
+      --primary-foreground: #ffffff;
+      --primary-soft: #e4e4e7;
+      --theme-glow: rgba(39, 39, 42, 0.16);
+      --bg-orb-1: rgba(39, 39, 42, 0.09);
+      --bg-orb-2: rgba(15, 118, 110, 0.09);
+      --bg-orb-3: rgba(113, 113, 122, 0.08);
+    }
+    html.app-themed.is-dark[data-palette="graphite"] {
+      --background: #0d1015;
+      --card: #161b22;
+      --border: #2c3542;
+      --secondary: #202731;
+      --foreground: #f4f4f5;
+      --muted-foreground: #9ca3af;
+      --secondary-foreground: #e4e4e7;
+      --primary: #e4e4e7;
+      --primary-2: #2dd4bf;
+      --primary-foreground: #09090b;
+      --primary-soft: rgba(228, 228, 231, 0.16);
+      --theme-glow: rgba(45, 212, 191, 0.18);
+      --bg-orb-1: rgba(148, 163, 184, 0.10);
+      --bg-orb-2: rgba(45, 212, 191, 0.09);
+      --bg-orb-3: rgba(100, 116, 139, 0.07);
+    }
+
     /* Common Dark Mode Status Colors */
     html.app-themed.is-dark {
       --error: #f87171;
@@ -286,7 +466,7 @@
       --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.30), 0 10px 26px rgba(0, 0, 0, 0.24);
       --shadow-modal: 0 26px 65px rgba(0, 0, 0, 0.62);
     }
-    html.app-themed.is-dark:not([data-palette="amber"]) {
+    html.app-themed.is-dark:not([data-palette="amber"]):not([data-palette="sunset"]) {
       --warning: #fbbf24;
       --warning-soft: rgba(251, 191, 36, 0.18);
     }
@@ -302,6 +482,8 @@
     html[data-font="changa"]  { --app-font: "Changa", "Space Grotesk", system-ui, -apple-system, sans-serif; }
     html[data-font="tajawal"] { --app-font: "Tajawal", "Nunito", system-ui, -apple-system, sans-serif; }
     html[data-font="amiri"]   { --app-font: "Amiri", "Lora", Georgia, serif; }
+    html[data-font="readex"]  { --app-font: "Readex Pro", "Outfit", system-ui, sans-serif; }
+    html[data-font="marhey"]  { --app-font: "Marhey", "Fredoka", system-ui, sans-serif; }
 
     /* =====================================================================
        3 Creative Shape Styles (Soft / Pill / Sharp)
@@ -336,6 +518,213 @@
       --r-bar: 2px;
       --b-width: 1.5px;
     }
+    html[data-shape="glass"] {
+      --r-card: 24px;
+      --r-kpi: 22px;
+      --r-btn: 16px;
+      --r-pill: 999px;
+      --r-input: 14px;
+      --r-logo: 18px;
+      --r-bar: 999px;
+      --b-width: 1px;
+    }
+    html[data-shape="brutal"] {
+      --r-card: 10px;
+      --r-kpi: 10px;
+      --r-btn: 8px;
+      --r-pill: 8px;
+      --r-input: 8px;
+      --r-logo: 10px;
+      --r-bar: 3px;
+      --b-width: 2.5px;
+    }
+    html[data-shape="notch"] {
+      --r-card: 0px;
+      --r-kpi: 0px;
+      --r-btn: 0px;
+      --r-pill: 4px;
+      --r-input: 4px;
+      --r-logo: 0px;
+      --r-bar: 0px;
+      --b-width: 1.5px;
+    }
+
+    /* Glassmorphism Shape Overrides */
+    html[data-shape="glass"] .card,
+    html[data-shape="glass"] .kpi-card,
+    html[data-shape="glass"] .app-header,
+    html[data-shape="glass"] .tabs-bar {
+      background: color-mix(in srgb, var(--card) 58%, transparent);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border-color: color-mix(in srgb, #ffffff 42%, var(--border));
+      box-shadow: 0 10px 32px color-mix(in srgb, var(--primary) 12%, rgba(15,23,42,0.08)), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    html.is-dark[data-shape="glass"] .card,
+    html.is-dark[data-shape="glass"] .kpi-card,
+    html.is-dark[data-shape="glass"] .app-header,
+    html.is-dark[data-shape="glass"] .tabs-bar {
+      background: color-mix(in srgb, var(--card) 52%, transparent);
+      border-color: color-mix(in srgb, #ffffff 18%, var(--border));
+      box-shadow: 0 14px 36px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    /* Neo-Brutalist Shape Overrides */
+    html[data-shape="brutal"] .card,
+    html[data-shape="brutal"] .app-header,
+    html[data-shape="brutal"] .tabs-bar {
+      border-color: var(--foreground);
+      box-shadow: 5px 5px 0 var(--foreground);
+    }
+    html[data-shape="brutal"] .kpi-card {
+      border-color: var(--foreground);
+      box-shadow: 4px 4px 0 var(--cat-color, var(--foreground));
+    }
+    html[data-shape="brutal"] .kpi-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--cat-color, var(--foreground)); }
+    html[data-shape="brutal"] .kpi-card:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--cat-color, var(--foreground)); }
+    html[data-shape="brutal"] .quick-btn,
+    html[data-shape="brutal"] .dedicated-btn {
+      border-color: var(--foreground);
+      box-shadow: 3px 3px 0 var(--btn-color, var(--foreground));
+    }
+    html[data-shape="brutal"] .quick-btn:hover,
+    html[data-shape="brutal"] .dedicated-btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--btn-color, var(--foreground)); }
+    html[data-shape="brutal"] .quick-btn:active,
+    html[data-shape="brutal"] .dedicated-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--btn-color, var(--foreground)); }
+    html[data-shape="brutal"] .btn-primary {
+      border: 2px solid var(--foreground);
+      box-shadow: 3px 3px 0 var(--foreground);
+    }
+    html[data-shape="brutal"] .modal-sheet {
+      border-color: var(--foreground);
+      box-shadow: 8px 8px 0 var(--foreground);
+    }
+
+    /* Futuristic Cut-Corner / Notch Shape Overrides */
+    html[data-shape="notch"] .app-header,
+    html[data-shape="notch"] .card {
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+    }
+    html[data-shape="notch"] .kpi-card,
+    html[data-shape="notch"] .quick-btn,
+    html[data-shape="notch"] .dedicated-btn,
+    html[data-shape="notch"] .btn-primary,
+    html[data-shape="notch"] .btn-icon,
+    html[data-shape="notch"] .btn-lang,
+    html[data-shape="notch"] .brand-icon {
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+    html[data-shape="notch"] .kpi-card::after {
+      border-radius: 0;
+      width: 36px;
+      height: 36px;
+      clip-path: polygon(100% 0, 0 0, 100% 100%);
+      inset-inline-end: 0;
+      top: 0;
+    }
+
+    /* 5 Artistic Background Patterns */
+    html[data-pattern="orbs"] body {
+      background-image:
+        radial-gradient(640px circle at 12% 4%, var(--bg-orb-1), transparent 62%),
+        radial-gradient(560px circle at 92% 14%, var(--bg-orb-2), transparent 60%),
+        radial-gradient(580px circle at 50% 96%, var(--bg-orb-3), transparent 62%);
+    }
+    html[data-pattern="dots"] body {
+      background-image:
+        radial-gradient(color-mix(in srgb, var(--primary) 24%, transparent) 1.35px, transparent 1.35px),
+        radial-gradient(620px circle at 85% 10%, var(--bg-orb-1), transparent 62%);
+      background-size: 22px 22px, 100% 100%;
+    }
+    html[data-pattern="grid"] body {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--primary) 10%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--primary) 10%, transparent) 1px, transparent 1px),
+        radial-gradient(680px circle at 15% 10%, var(--bg-orb-1), transparent 60%);
+      background-size: 30px 30px, 30px 30px, 100% 100%;
+    }
+    html[data-pattern="waves"] body {
+      background-image:
+        repeating-linear-gradient(-45deg, color-mix(in srgb, var(--primary) 6%, transparent) 0px, color-mix(in srgb, var(--primary) 6%, transparent) 2px, transparent 2px, transparent 18px),
+        radial-gradient(680px circle at 80% 15%, var(--bg-orb-1), transparent 60%),
+        radial-gradient(600px circle at 10% 85%, var(--bg-orb-2), transparent 60%);
+    }
+    html[data-pattern="clean"] body {
+      background-image: none;
+    }
+
+    /* Animated subtle ECG Heartbeat accent along header bottom */
+    .header-ecg-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 18px;
+      width: 100%;
+      pointer-events: none;
+      opacity: 0.42;
+    }
+    .header-ecg-path {
+      stroke-dasharray: 460;
+      stroke-dashoffset: 460;
+      animation: ecgSweep 3.8s linear infinite;
+    }
+    @keyframes ecgSweep {
+      0% { stroke-dashoffset: 460; opacity: 0.1; }
+      18% { opacity: 1; }
+      85% { stroke-dashoffset: 0; opacity: 0.9; }
+      100% { stroke-dashoffset: -120; opacity: 0; }
+    }
+
+    /* Pattern picker + Presets grid */
+    .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    @media (min-width: 520px) { .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .preset-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border-radius: var(--r-btn);
+      border: 2px solid var(--border);
+      background: var(--background);
+      cursor: pointer;
+      text-align: start;
+      transition: transform 140ms ease, border-color 180ms ease;
+    }
+    .preset-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .preset-preview {
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 7px;
+      gap: 4px;
+    }
+    .preset-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.75); }
+    .preset-name { font-size: 12px; font-weight: 800; color: var(--foreground); }
+    .pattern-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    @media (min-width: 500px) { .pattern-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .pattern-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 6px;
+      border-radius: var(--r-btn);
+      border: 2px solid var(--border);
+      background: var(--background);
+      cursor: pointer;
+    }
+    .pattern-card.active { border-color: var(--primary); background: var(--primary-soft); }
+    .pattern-demo {
+      width: 44px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+    }
+    .shape-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 
     /* =====================================================================
        Base Reset & Creative Ambient Backdrop
@@ -1098,10 +1487,10 @@
     .palette-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
     }
     @media (min-width: 480px) {
-      .palette-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .palette-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
     .palette-card {
       display: flex;
@@ -1125,7 +1514,8 @@
     }
     .palette-name { font-size: 12.5px; font-weight: 700; color: var(--foreground); }
 
-    .font-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .font-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 500px) { .font-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .font-card {
       display: flex;
       flex-direction: column;
@@ -1141,7 +1531,7 @@
     .font-preview { font-size: 17px; font-weight: 700; color: var(--foreground); line-height: 1.3; }
     .font-label { font-size: 12px; color: var(--muted-foreground); }
 
-    .shape-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    /* shape-grid defined above */
     .shape-card {
       display: flex;
       flex-direction: column;
@@ -1325,6 +1715,9 @@
           </svg>
         </button>
       </div>
+      <svg class="header-ecg-line" viewBox="0 0 600 22" preserveAspectRatio="none" aria-hidden="true">
+        <path class="header-ecg-path" d="M0 15 H190 L206 15 L214 6 L224 19 L236 2 L248 20 L258 11 L266 15 H600" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
     </header>
 
     <!-- Storage Warning -->
@@ -1576,8 +1969,17 @@
         </button>
       </div>
 
-      <!-- Mode: Light / Dark -->
+      <!-- 1-Tap Creative Presets -->
       <div class="field">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="lbl-app-presets" class="field-label"></span>
+          <button id="btn-surprise-theme" type="button" class="tap-btn btn-link" style="font-size:12px;">🎲 <span id="lbl-surprise-btn"></span></button>
+        </div>
+        <div id="preset-picker" class="preset-grid"></div>
+      </div>
+
+      <!-- Mode: Light / Dark -->
+      <div class="settings-divider">
         <span id="lbl-app-mode" class="field-label"></span>
         <div class="modal-grid-2">
           <button type="button" data-set-mode="light" class="tap-btn btn-outline mode-choice-btn">☀ <span id="lbl-mode-light"></span></button>
@@ -1585,22 +1987,28 @@
         </div>
       </div>
 
-      <!-- Color Themes -->
+      <!-- 10 Color Themes -->
       <div class="settings-divider">
         <span id="lbl-app-palettes" class="field-label"></span>
         <div id="palette-picker" class="palette-grid"></div>
       </div>
 
-      <!-- Creative Fonts -->
-      <div class="settings-divider">
-        <span id="lbl-app-fonts" class="field-label"></span>
-        <div id="font-picker" class="font-grid"></div>
-      </div>
-
-      <!-- Creative Card Shapes -->
+      <!-- 6 Creative Card Shapes -->
       <div class="settings-divider">
         <span id="lbl-app-shapes" class="field-label"></span>
         <div id="shape-picker" class="shape-grid"></div>
+      </div>
+
+      <!-- 5 Artistic Background Patterns -->
+      <div class="settings-divider">
+        <span id="lbl-app-patterns" class="field-label"></span>
+        <div id="pattern-picker" class="pattern-grid"></div>
+      </div>
+
+      <!-- 6 Creative Fonts -->
+      <div class="settings-divider">
+        <span id="lbl-app-fonts" class="field-label"></span>
+        <div id="font-picker" class="font-grid"></div>
       </div>
 
       <div class="modal-actions">
@@ -1768,26 +2176,54 @@
       const PALETTE_KEY = 'anesthesia_palette_v1';
       const FONT_KEY = 'anesthesia_font_v1';
       const SHAPE_KEY = 'anesthesia_shape_v1';
+      const PATTERN_KEY = 'anesthesia_pattern_v1';
 
       const PALETTES = [
-        { id: 'oasis',  ar: 'الواحات (الأصلي)', fr: 'Oasis (Émeraude)', gradient: 'linear-gradient(135deg, #0b8f64, #0d9488)' },
-        { id: 'ocean',  ar: 'المحيط الطبي',     fr: 'Océan Médical',    gradient: 'linear-gradient(135deg, #0284c7, #2563eb)' },
-        { id: 'indigo', ar: 'اللافندر الملكي',  fr: 'Indigo Royal',     gradient: 'linear-gradient(135deg, #4f46e5, #7c3aed)' },
-        { id: 'amber',  ar: 'العنبر الذهبي',    fr: 'Ambre Doré',       gradient: 'linear-gradient(135deg, #b45309, #f59e0b)' },
-        { id: 'slate',  ar: 'التركواز العصري',  fr: 'Cyan Moderne',     gradient: 'linear-gradient(135deg, #0891b2, #0f766e)' }
+        { id: 'oasis',    ar: 'الواحات',   fr: 'Oasis',     gradient: 'linear-gradient(135deg, #0b8f64, #0d9488)' },
+        { id: 'ocean',    ar: 'المحيط',    fr: 'Océan',     gradient: 'linear-gradient(135deg, #0284c7, #2563eb)' },
+        { id: 'indigo',   ar: 'نيلي',      fr: 'Indigo',    gradient: 'linear-gradient(135deg, #4f46e5, #7c3aed)' },
+        { id: 'amber',    ar: 'عنبر',      fr: 'Ambre',     gradient: 'linear-gradient(135deg, #b45309, #f59e0b)' },
+        { id: 'slate',    ar: 'تركواز',    fr: 'Cyan',      gradient: 'linear-gradient(135deg, #0891b2, #0f766e)' },
+        { id: 'aurora',   ar: 'شفق',       fr: 'Aurore',    gradient: 'linear-gradient(135deg, #0d9488, #6366f1)' },
+        { id: 'sunset',   ar: 'غروب',      fr: 'Coucher',   gradient: 'linear-gradient(135deg, #ea580c, #db2777)' },
+        { id: 'forest',   ar: 'غابة',      fr: 'Forêt',     gradient: 'linear-gradient(135deg, #15803d, #047857)' },
+        { id: 'plum',     ar: 'برقوقي',    fr: 'Prune',     gradient: 'linear-gradient(135deg, #7e22ce, #be185d)' },
+        { id: 'graphite', ar: 'تيتانيوم',  fr: 'Titane',    gradient: 'linear-gradient(135deg, #27272a, #0f766e)' }
       ];
 
       const FONTS = [
-        { id: 'cairo',   ar: 'عصري (Cairo)',     fr: 'Moderne (Jakarta)',  css: '"Cairo", "Plus Jakarta Sans", system-ui, sans-serif', sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' },
-        { id: 'changa',  ar: 'هندسي (Changa)',   fr: 'Géométrique (Space)',css: '"Changa", "Space Grotesk", system-ui, sans-serif',   sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' },
-        { id: 'tajawal', ar: 'ناعم (Tajawal)',   fr: 'Doux (Nunito)',      css: '"Tajawal", "Nunito", system-ui, sans-serif',         sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' },
-        { id: 'amiri',   ar: 'كلاسيكي (Amiri)',  fr: 'Classique (Lora)',   css: '"Amiri", "Lora", Georgia, serif',                    sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' }
+        { id: 'cairo',   ar: 'عصري (Cairo)',     fr: 'Moderne (Jakarta)',   css: '"Cairo", "Plus Jakarta Sans", system-ui, sans-serif', sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' },
+        { id: 'changa',  ar: 'هندسي (Changa)',   fr: 'Géométrique (Space)', css: '"Changa", "Space Grotesk", system-ui, sans-serif',    sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' },
+        { id: 'tajawal', ar: 'ناعم (Tajawal)',   fr: 'Doux (Nunito)',       css: '"Tajawal", "Nunito", system-ui, sans-serif',          sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' },
+        { id: 'readex',  ar: 'طبي (Readex Pro)', fr: 'Précis (Outfit)',     css: '"Readex Pro", "Outfit", system-ui, sans-serif',       sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' },
+        { id: 'amiri',   ar: 'كلاسيكي (Amiri)',  fr: 'Classique (Lora)',    css: '"Amiri", "Lora", Georgia, serif',                     sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' },
+        { id: 'marhey',  ar: 'إبداعي (Marhey)',  fr: 'Créatif (Fredoka)',   css: '"Marhey", "Fredoka", system-ui, sans-serif',          sampleAr: 'عداد التخدير', sampleFr: 'Anesthésie' }
       ];
 
       const SHAPES = [
-        { id: 'soft',  ar: 'انسيابي', fr: 'Doux',       radius: '12px' },
-        { id: 'pill',  ar: 'كبسولة',  fr: 'Pilule',     radius: '999px' },
-        { id: 'sharp', ar: 'هندسي',   fr: 'Géométrique',radius: '3px' }
+        { id: 'soft',   ar: 'انسيابي', fr: 'Doux',       style: 'border-radius:12px;' },
+        { id: 'pill',   ar: 'كبسولة',  fr: 'Pilule',     style: 'border-radius:999px;' },
+        { id: 'sharp',  ar: 'هندسي',   fr: 'Carré',      style: 'border-radius:2px;' },
+        { id: 'glass',  ar: 'زجاجي',   fr: 'Verre',      style: 'border-radius:12px;opacity:0.65;box-shadow:inset 0 1px 0 rgba(255,255,255,0.8);' },
+        { id: 'brutal', ar: 'بارز',    fr: 'Néo-Pop',    style: 'border-radius:4px;border:2px solid var(--foreground);box-shadow:3px 3px 0 var(--foreground);' },
+        { id: 'notch',  ar: 'مقصوص',   fr: 'Futuriste',  style: 'clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);' }
+      ];
+
+      const PATTERNS = [
+        { id: 'orbs',  ar: 'هالات',  fr: 'Halos',  css: 'radial-gradient(circle at 25% 35%, var(--primary) 0%, transparent 65%)' },
+        { id: 'dots',  ar: 'نقاط',   fr: 'Points', css: 'radial-gradient(var(--primary) 1.3px, transparent 1.3px) 0 0 / 8px 8px' },
+        { id: 'grid',  ar: 'شبكة',   fr: 'Grille', css: 'linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / 9px 9px, linear-gradient(to bottom, var(--border) 1px, transparent 1px) 0 0 / 9px 9px' },
+        { id: 'waves', ar: 'خطوط',   fr: 'Lignes', css: 'repeating-linear-gradient(-45deg, var(--primary) 0, var(--primary) 1px, transparent 1px, transparent 6px)' },
+        { id: 'clean', ar: 'نقي',    fr: 'Uni',    css: 'none' }
+      ];
+
+      const PRESETS = [
+        { id: 'oasis-classic', ar: '🌿 واحة كلاسيك',  fr: '🌿 Oasis Classic', palette: 'oasis',  dark: false, shape: 'soft',   pattern: 'orbs',  font: 'cairo',   bg: 'linear-gradient(135deg,#0b8f64,#0d9488)' },
+        { id: 'crystal-glass', ar: '✨ زجاج الشفق',   fr: '✨ Verre Aurore',  palette: 'aurora', dark: true,  shape: 'glass',  pattern: 'orbs',  font: 'readex',  bg: 'linear-gradient(135deg,#0d9488,#6366f1)' },
+        { id: 'neo-amber',     ar: '⚡ بوب إبداعي',   fr: '⚡ Néo-Pop Ambre', palette: 'amber',  dark: false, shape: 'brutal', pattern: 'dots',  font: 'changa',  bg: 'linear-gradient(135deg,#b45309,#f59e0b)' },
+        { id: 'cyber-monitor', ar: '🚀 مونيتور مستقبلي', fr: '🚀 Cyber Monitor', palette: 'slate',  dark: true,  shape: 'notch',  pattern: 'grid',  font: 'changa',  bg: 'linear-gradient(135deg,#0891b2,#0f172a)' },
+        { id: 'desert-sunset', ar: '🌅 غروب فني',     fr: '🌅 Coucher Art',   palette: 'sunset', dark: false, shape: 'pill',   pattern: 'waves', font: 'marhey',  bg: 'linear-gradient(135deg,#ea580c,#db2777)' },
+        { id: 'royal-plum',    ar: '👑 فخامة ليلية',  fr: '👑 Nuit Royale',   palette: 'plum',   dark: true,  shape: 'soft',   pattern: 'orbs',  font: 'amiri',   bg: 'linear-gradient(135deg,#7e22ce,#be185d)' }
       ];
 
       const TYPE_ICONS = {
@@ -1929,9 +2365,13 @@
           appMode: 'الإضاءة',
           modeLight: 'نهاري فاتح',
           modeDark: 'ليلي داكن',
-          appPalettes: 'الثيم اللوني (5 ثيمات)',
-          appFonts: 'الخطوط الإبداعية (4 خطوط)',
-          appShapes: 'شكل البطاقات والأزرار',
+          appPresets: 'ثيمات جاهزة بنقرة واحدة',
+          surpriseBtn: 'مفاجأة',
+          appPalettes: 'الثيم اللوني (10 ثيمات)',
+          appPatterns: 'خلفية إبداعية (5 أنماط)',
+          appFonts: 'الخطوط الإبداعية (6 خطوط)',
+          appShapes: 'شكل وتصميم البطاقات (6 أشكال)',
+          toastSurprise: 'تم تطبيق ثيم عشوائي جديد ✨',
           doneBtn: 'تم',
           openAppearanceBtn: 'الثيمات والخطوط والأشكال',
           installPwa: 'تثبيت التطبيق على الهاتف',
@@ -2068,9 +2508,13 @@
           appMode: 'Luminosité',
           modeLight: 'Clair',
           modeDark: 'Sombre',
-          appPalettes: 'Thèmes de couleurs (5)',
-          appFonts: 'Polices créatives (4)',
-          appShapes: 'Style des formes',
+          appPresets: 'Styles prêts en 1 clic',
+          surpriseBtn: 'Surprise',
+          appPalettes: 'Couleurs (10 thèmes)',
+          appPatterns: 'Motif de fond (5)',
+          appFonts: 'Polices créatives (6)',
+          appShapes: 'Style des cartes (6 formes)',
+          toastSurprise: 'Nouveau style surprise appliqué ✨',
           doneBtn: 'Terminer',
           openAppearanceBtn: 'Thèmes, polices & formes',
           installPwa: "Installer l'application sur le téléphone",
@@ -2133,6 +2577,7 @@
         palette: 'oasis',
         font: 'cairo',
         shape: 'soft',
+        pattern: 'orbs',
         activeTab: 'counter',
         kpiScope: 'today',
         chartMode: '7d',
@@ -2187,6 +2632,52 @@
         try { localStorage.setItem(SHAPE_KEY, shp); } catch (e) {}
         renderAppearancePickers();
       }
+      function setPattern(pat) {
+        if (!PATTERNS.some(p => p.id === pat)) return;
+        state.pattern = pat;
+        document.documentElement.dataset.pattern = pat;
+        try { localStorage.setItem(PATTERN_KEY, pat); } catch (e) {}
+        renderAppearancePickers();
+      }
+      function applyPreset(presetId) {
+        const pr = PRESETS.find(p => p.id === presetId);
+        if (!pr) return;
+        state.palette = pr.palette;
+        state.shape = pr.shape;
+        state.pattern = pr.pattern;
+        state.font = pr.font;
+        document.documentElement.dataset.palette = pr.palette;
+        document.documentElement.dataset.shape = pr.shape;
+        document.documentElement.dataset.pattern = pr.pattern;
+        document.documentElement.dataset.font = pr.font;
+        try {
+          localStorage.setItem(PALETTE_KEY, pr.palette);
+          localStorage.setItem(SHAPE_KEY, pr.shape);
+          localStorage.setItem(PATTERN_KEY, pr.pattern);
+          localStorage.setItem(FONT_KEY, pr.font);
+        } catch (e) {}
+        setDarkMode(pr.dark);
+      }
+      function applySurpriseTheme() {
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)].id;
+        state.palette = pick(PALETTES);
+        state.shape = pick(SHAPES);
+        state.pattern = pick(PATTERNS);
+        state.font = pick(FONTS);
+        const dark = Math.random() > 0.45;
+        document.documentElement.dataset.palette = state.palette;
+        document.documentElement.dataset.shape = state.shape;
+        document.documentElement.dataset.pattern = state.pattern;
+        document.documentElement.dataset.font = state.font;
+        try {
+          localStorage.setItem(PALETTE_KEY, state.palette);
+          localStorage.setItem(SHAPE_KEY, state.shape);
+          localStorage.setItem(PATTERN_KEY, state.pattern);
+          localStorage.setItem(FONT_KEY, state.font);
+        } catch (e) {}
+        setDarkMode(dark);
+        showToast(tr().toastSurprise, false);
+      }
       function setDarkMode(isDark) {
         document.documentElement.classList.toggle('is-dark', isDark);
         try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
@@ -2220,9 +2711,21 @@
             <span class="font-label truncate">${state.lang === 'fr' ? f.fr : f.ar}</span>
           </button>
         `).join('');
+        document.getElementById('preset-picker').innerHTML = PRESETS.map(pr => `
+          <button type="button" data-apply-preset="${pr.id}" class="tap-btn preset-card">
+            <span class="preset-preview" style="background:${pr.bg};"><span class="preset-dot"></span><span class="preset-dot" style="opacity:0.45;"></span></span>
+            <span class="preset-name truncate">${state.lang === 'fr' ? pr.fr : pr.ar}</span>
+          </button>
+        `).join('');
+        document.getElementById('pattern-picker').innerHTML = PATTERNS.map(pt => `
+          <button type="button" data-set-pattern="${pt.id}" class="tap-btn pattern-card${state.pattern === pt.id ? ' active' : ''}">
+            <span class="pattern-demo" style="background:${pt.css};background-color:var(--card);"></span>
+            <span class="shape-name">${state.lang === 'fr' ? pt.fr : pt.ar}</span>
+          </button>
+        `).join('');
         document.getElementById('shape-picker').innerHTML = SHAPES.map(s => `
           <button type="button" data-set-shape="${s.id}" class="tap-btn shape-card${state.shape === s.id ? ' active' : ''}">
-            <span class="shape-demo" style="border-radius:${s.radius};"></span>
+            <span class="shape-demo" style="${s.style}"></span>
             <span class="shape-name">${state.lang === 'fr' ? s.fr : s.ar}</span>
           </button>
         `).join('');
@@ -2247,6 +2750,8 @@
           if (FONTS.some(f => f.id === fnt)) state.font = fnt;
           const shp = localStorage.getItem(SHAPE_KEY);
           if (SHAPES.some(s => s.id === shp)) state.shape = shp;
+          const pat = localStorage.getItem(PATTERN_KEY);
+          if (PATTERNS.some(p => p.id === pat)) state.pattern = pat;
 
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
@@ -2426,6 +2931,9 @@
         document.getElementById('lbl-mode-dark').textContent = t.modeDark;
         document.getElementById('lbl-app-palettes').textContent = t.appPalettes;
         document.getElementById('lbl-app-fonts').textContent = t.appFonts;
+        document.getElementById('lbl-app-presets').textContent = t.appPresets;
+        document.getElementById('lbl-surprise-btn').textContent = t.surpriseBtn;
+        document.getElementById('lbl-app-patterns').textContent = t.appPatterns;
         document.getElementById('lbl-app-shapes').textContent = t.appShapes;
         document.getElementById('btn-done-appearance').textContent = t.doneBtn;
         document.getElementById('lbl-open-appearance-btn').textContent = t.openAppearanceBtn;
@@ -2973,6 +3481,9 @@
         document.getElementById('palette-picker').addEventListener('click', e => { const b = e.target.closest('[data-set-palette]'); if (b) setPalette(b.dataset.setPalette); });
         document.getElementById('font-picker').addEventListener('click', e => { const b = e.target.closest('[data-set-font]'); if (b) setFont(b.dataset.setFont); });
         document.getElementById('shape-picker').addEventListener('click', e => { const b = e.target.closest('[data-set-shape]'); if (b) setShape(b.dataset.setShape); });
+        document.getElementById('pattern-picker').addEventListener('click', e => { const b = e.target.closest('[data-set-pattern]'); if (b) setPattern(b.dataset.setPattern); });
+        document.getElementById('preset-picker').addEventListener('click', e => { const b = e.target.closest('[data-apply-preset]'); if (b) applyPreset(b.dataset.applyPreset); });
+        document.getElementById('btn-surprise-theme').addEventListener('click', applySurpriseTheme);
 
         document.getElementById('btn-toggle-lang').addEventListener('click', () => setLanguage(state.lang === 'fr' ? 'ar' : 'fr'));
         document.querySelectorAll('[data-set-lang]').forEach(btn => btn.addEventListener('click', () => setLanguage(btn.dataset.setLang)));
@@ -3150,6 +3661,7 @@
         document.documentElement.dataset.palette = state.palette;
         document.documentElement.dataset.font = state.font;
         document.documentElement.dataset.shape = state.shape;
+        document.documentElement.dataset.pattern = state.pattern;
         if (!storageAvailable) document.getElementById('storage-warning').classList.remove('hidden');
         applyStaticTranslations();
         bindEvents();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oasis-anesthesia-v2';
+const CACHE_NAME = 'oasis-anesthesia-v3';
 const ASSETS = [
   './',
   './index.html',
